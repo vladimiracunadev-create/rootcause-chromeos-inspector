@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RootCause | ChromeOS Inspector</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" id="skip" href="#main">Saltar al contenido</a>
+  <aside>
+    <header>
+      <strong>ROOTCAUSE</strong>
+      <small id="brand-sub">CHROMEOS INSPECTOR</small>
+    </header>
+    <nav id="nav" aria-label="Secciones"></nav>
+    <p class="foot" id="foot">v0.1.0 · Solo local</p>
+  </aside>
+  <main id="main">
+    <div class="toolbar">
+      <button id="capture">Capturar (F5)</button>
+      <button id="export" disabled>Exportar JSON</button>
+      <span id="status" role="status">Sin captura</span>
+    </div>
+    <section id="body" aria-label="Panel de diagnóstico"></section>
+  </main>
+  <script type="module" src="ui.mjs"></script>
+</body>
+</html>

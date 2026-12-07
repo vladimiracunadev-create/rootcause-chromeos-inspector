@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Empaquetar y publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: '22'
+      - name: Puertas de calidad
+        run: |
+          node scripts/check-syntax.mjs
+          node scripts/check-local-only.mjs
+          node scripts/make-icons.mjs --check
+          node --test
+      - name: Coherencia de versión
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: Empaquetar
+        run: |
+          mkdir -p dist
+          (cd extension && zip -qr "../dist/rootcause-chromeos-inspector-extension-$GITHUB_REF_NAME.zip" .)
+          git archive --format=zip --prefix=rootcause-chromeos-inspector/ \
+            -o "dist/rootcause-chromeos-inspector-source-$GITHUB_REF_NAME.zip" HEAD
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Publicar prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease --generate-notes

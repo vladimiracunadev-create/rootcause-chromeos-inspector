@@ -1,0 +1,33 @@
+# Pruebas y puertas de calidad
+
+Cuatro puertas, ninguna dependencia, todas reproducibles en local.
+
+```sh
+sh scripts/ci-local.sh      # Linux · macOS · Git Bash
+./scripts/ci-local.ps1      # PowerShell
+```
+
+| Puerta | Comando | Qué garantiza |
+|---|---|---|
+| Sintaxis | `node scripts/check-syntax.mjs` | Todo el JS compila y todos los JSON versionados parsean |
+| Solo local | `node scripts/check-local-only.mjs` | Permisos exactos, CSP cerrada, cero red, cero dependencias, versiones coherentes |
+| Iconos | `node scripts/make-icons.mjs --check` | Los PNG versionados coinciden byte a byte con su generador |
+| Pruebas | `node --test` | 31 pruebas unitarias sobre colectores, reglas, contrato e idiomas |
+
+## Qué cubren las pruebas
+
+| Archivo | Cubre |
+|---|---|
+| `tests/collectors.test.mjs` | Cálculo de CPU por intervalo, memoria, descarte de identificadores de disco y rechazo de datos inválidos |
+| `tests/rule_engine.test.mjs` | Severidades, umbrales personalizados, puntaje acotado, `surface-unavailable` y `platform-unverified` |
+| `tests/snapshot.test.mjs` | Captura simulada, cobertura declarada, JSON canónico, huella SHA-256 y detección de manipulación, historial acotado |
+| `tests/strings.test.mjs` | Que ES y EN cubran cada regla y cada motivo, con la misma estructura de claves |
+
+Las pruebas inyectan un `chrome` simulado: **no hacen falta Chrome ni un
+Chromebook** para correrlas enteras.
+
+## Qué NO cubren
+
+Pruebas de interfaz, de extremo a extremo en dispositivo y de las APIs reales de
+ChromeOS. Ese hueco está declarado en [VALIDACION.md](VALIDACION.md) y es la
+razón de que los releases salgan como *prerelease*.

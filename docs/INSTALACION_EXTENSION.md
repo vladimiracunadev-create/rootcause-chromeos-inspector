@@ -1,0 +1,42 @@
+# Instalación en un Chromebook
+
+## Instalar
+
+1. Descargar el ZIP de la extensión desde
+   [Releases](https://github.com/vladimiracunadev-create/rootcause-chromeos-inspector/releases)
+   y **verificar su suma SHA-256** contra `SHA256SUMS.txt`.
+2. Descomprimirlo desde la aplicación **Archivos**.
+3. Abrir `chrome://extensions`.
+4. Activar **Modo de desarrollador** (el de extensiones, arriba a la derecha).
+5. Pulsar **Cargar descomprimida** y elegir la carpeta `extension/`.
+6. Abrir RootCause desde el menú de extensiones y pulsar **Capturar**.
+7. Revisar la pestaña **Cobertura** antes de leer cualquier veredicto.
+
+> Si la política de tu organización no permite cargar extensiones sin empaquetar,
+> **no intentes eludirla**: pídeselo a quien administra el dominio.
+
+## Verificar la descarga
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+En ChromeOS sin Crostini, compara la suma a mano con la publicada en el release.
+
+## Actualizar
+
+Descargar la versión nueva, descomprimirla sobre la carpeta anterior y pulsar
+**Actualizar** en `chrome://extensions`. El historial local se conserva: vive en
+`chrome.storage.local`, no en la carpeta.
+
+## Desinstalar
+
+`chrome://extensions` → **Quitar**. Eso borra también el historial y los
+ajustes guardados. Es un borrado lógico, no forense.
+
+## Qué NO hace falta
+
+- No hace falta el modo de desarrollador de **ChromeOS** (el que borra el equipo).
+- No hace falta Crostini ni ninguna aplicación de Linux.
+- No hace falta Node.js en el Chromebook.
+- No hace falta una cuenta, ni conexión a internet para funcionar.
