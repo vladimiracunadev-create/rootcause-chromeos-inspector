@@ -29,5 +29,6 @@ Chromebook** para correrlas enteras.
 ## Qué NO cubren
 
 Pruebas de interfaz, de extremo a extremo en dispositivo y de las APIs reales de
-ChromeOS. Ese hueco está declarado en [VALIDACION.md](VALIDACION.md) y es la
-razón de que los releases salgan como *prerelease*.
+ChromeOS. Ese hueco está declarado en [VALIDACION.md](VALIDACION.md) y en las notas de
+cada release: lo que se verifica antes de publicar es que el artefacto cargue,
+capture y exporte, no que lo haga sobre un Chromebook.

@@ -4,7 +4,7 @@
 
 | Versión | Estado |
 |---|---|
-| 0.1.x | Mantenida (prerelease: sin validación física) |
+| 0.1.x | Mantenida (sin validación en hardware ChromeOS real) |
 
 ## Reportar un problema
 

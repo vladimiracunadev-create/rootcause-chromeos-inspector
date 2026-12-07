@@ -11,7 +11,7 @@
 ║  ╚═╝  ╚═╝ ╚═════╝  ╚═════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝ ╚═════╝╚══════╝╚══════╝      ║
 ║                                                                                   ║
 ║                     C H R O M E O S   I N S P E C T O R                           ║
-║         Sensor forense local para Chromebook · MV3 + JS · v0.1.0 · prerelease     ║
+║          Sensor forense local para Chromebook · MV3 + JS · v0.1.0                ║
 ╚═══════════════════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -218,7 +218,7 @@ rootcause-chromeos-inspector/
   y 24**.
 - **`release.yml`** — tag `v*` → puertas de calidad + coherencia de versión
   (tag = `VERSION` = `manifest.json` = `package.json`) + ZIP de la extensión +
-  ZIP del código + `SHA256SUMS.txt` + release marcado como **prerelease**.
+  ZIP del código + `SHA256SUMS.txt` + release publicado con sus notas.
 - **`deploy-landing.yml`** — página de producto en GitHub Pages.
 - Acciones **pinneadas a commit SHA** y permisos mínimos por workflow.
 
@@ -264,7 +264,7 @@ Réplica local: `sh scripts/ci-local.sh` · `./scripts/ci-local.ps1`
 - **El borrado del historial es lógico**, no forense.
 - **La huella SHA-256 prueba integridad, no autoría.**
 - **Una sola pestaña de diagnóstico por perfil**: no hay bloqueo entre pestañas.
-- **Sin validación física todavía** → los releases salen como *prerelease*.
+- **Sin validación en un Chromebook físico todavía.** El artefacto publicado está verificado; el hardware real, no.
 
 Lista completa → [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md)
 

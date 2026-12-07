@@ -30,8 +30,8 @@ Nada de esto lo puede garantizar la CI. Se firma a mano antes de etiquetar.
 
 - [ ] Etiquetar `v<VERSION>` solo tras revisión humana.
 - [ ] Verificar el `SHA256SUMS.txt` publicado contra los ZIP descargados.
-- [ ] Mantener el release como **prerelease** mientras la validación física siga
-      incompleta.
+- [ ] Declarar en las notas del release qué quedó **sin validar en hardware
+      real**, mientras [VALIDACION.md](VALIDACION.md) siga incompleto.
 
 > La CI en verde no implica ensayo físico, ni firma del fabricante, ni auditoría
 > independiente.

@@ -32,6 +32,7 @@ y versionado según [SemVer](https://semver.org/lang/es/).
 
 ### Pendiente
 
-- Validación en un Chromebook físico. Por eso los releases salen como
-  *prerelease* → [`docs/VALIDACION.md`](docs/VALIDACION.md).
+- Validación en un Chromebook físico. El artefacto publicado está verificado
+  —se instala, captura y exporta— pero **no sobre hardware ChromeOS real**
+  → [`docs/VALIDACION.md`](docs/VALIDACION.md).
 - Publicación en la Chrome Web Store y empaquetado firmado.

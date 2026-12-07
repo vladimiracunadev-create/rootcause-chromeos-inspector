@@ -23,9 +23,11 @@
 
 ## Qué significa esto
 
-Mientras esta tabla tenga un **Pendiente**, los releases salen marcados como
-*prerelease* y la documentación no declara soporte certificado. Las pruebas
-automáticas verifican la lógica; no verifican el dispositivo.
+Mientras esta tabla tenga un **Pendiente**, la documentación **no declara
+soporte certificado** y cada release lo dice en sus notas. Las pruebas
+automáticas verifican la lógica y la verificación del artefacto comprueba que lo
+publicado se instala, captura y exporta; ninguna de las dos verifica el
+dispositivo.
 
 Si validas la extensión en un Chromebook, una PR que complete esta tabla —con
 modelo, versión de ChromeOS y arquitectura— es la contribución más útil que

@@ -3,7 +3,7 @@
 | Workflow | Cuándo corre | Qué hace |
 |---|---|---|
 | `ci.yml` | push a `main`, pull request y manual | Las cuatro puertas de calidad en una matriz de Node **20, 22 y 24** |
-| `release.yml` | tag `v*` | Puertas de calidad, coherencia de versión, ZIP de la extensión, ZIP del código, `SHA256SUMS.txt` y publicación como **prerelease** |
+| `release.yml` | tag `v*` | Puertas de calidad, coherencia de versión, ZIP de la extensión, ZIP del código, `SHA256SUMS.txt` y publicación del release con sus notas |
 | `deploy-landing.yml` | cambios en `landing/` y manual | Publica la página de producto en GitHub Pages |
 
 ## Garantías del release

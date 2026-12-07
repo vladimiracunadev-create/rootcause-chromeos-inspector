@@ -20,9 +20,10 @@
 - **El guardián de «solo local» es estático.** Comprueba el código del
   repositorio; no demuestra la ausencia absoluta de tráfico del navegador ni
   sustituye una auditoría independiente.
-- **No hay validación en un Chromebook físico todavía.** El estado real está en
-  [VALIDACION.md](VALIDACION.md), y por eso los releases salen como
-  *prerelease*.
+- **No hay validación en un Chromebook físico todavía.** El release publicado
+  está verificado —se descarga, se descomprime, carga sus módulos, captura y
+  exporta con huella correcta— pero esa verificación **no se hizo sobre hardware
+  ChromeOS real**. El estado exacto está en [VALIDACION.md](VALIDACION.md).
 - **No está en la Chrome Web Store.** Se carga sin empaquetar, lo que exige el
   modo de desarrollador de extensiones. Si la política del dominio lo impide, no
   hay que intentar eludirla.
