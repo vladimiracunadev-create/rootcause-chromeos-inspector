@@ -8,7 +8,12 @@
 2. Descomprimirlo desde la aplicación **Archivos**.
 3. Abrir `chrome://extensions`.
 4. Activar **Modo de desarrollador** (el de extensiones, arriba a la derecha).
-5. Pulsar **Cargar descomprimida** y elegir la carpeta `extension/`.
+5. Pulsar **Cargar descomprimida** y elegir **la carpeta descomprimida**: la que
+   contiene `manifest.json` en su raíz.
+
+   El ZIP `…-extension-v*.zip` trae los archivos de la extensión directamente en
+   su raíz. Si en cambio descargaste el ZIP del **código fuente**, la carpeta a
+   elegir es `rootcause-chromeos-inspector/extension/`.
 6. Abrir RootCause desde el menú de extensiones y pulsar **Capturar**.
 7. Revisar la pestaña **Cobertura** antes de leer cualquier veredicto.
 

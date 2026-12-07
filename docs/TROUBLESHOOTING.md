@@ -3,7 +3,7 @@
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | El veredicto es **DESCONOCIDO** y aparece `platform-unverified` | No estás en ChromeOS: la plataforma no informó `cros` | Usar la edición Windows, macOS o Web según el equipo |
-| Chrome rechaza la carpeta al cargarla | Seleccionaste la raíz del repositorio en vez de `extension/` | Elegir la carpeta `extension/`, la que contiene `manifest.json` |
+| Chrome rechaza la carpeta al cargarla | La carpeta elegida no contiene `manifest.json` en su raíz | Con el ZIP de la extensión, elegir la carpeta descomprimida; con el ZIP del código, elegir `rootcause-chromeos-inspector/extension/` |
 | No aparece **Cargar descomprimida** | El modo de desarrollador de extensiones está desactivado o bloqueado por política | Activarlo en `chrome://extensions`; si está bloqueado, hablar con quien administra el dominio |
 | La pestaña Almacenamiento no muestra espacio libre | No es un fallo: `chrome.system.storage` solo expone capacidad | Ver [LIMITACIONES.md](LIMITACIONES.md) |
 | Una superficie aparece como **no disponible** tras capturar | La API local no respondió o devolvió datos inválidos | Repetir la captura; si persiste, no leer el veredicto como completo |

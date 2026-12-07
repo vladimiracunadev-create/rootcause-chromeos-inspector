@@ -60,7 +60,8 @@ cada hallazgo con evidencia y deja un informe exportable con huella SHA-256.
 1 · Descargar el ZIP del release y verificar su SHA-256
 2 · Descomprimirlo desde Archivos
 3 · chrome://extensions → activar «Modo de desarrollador» de extensiones
-4 · «Cargar descomprimida» → carpeta extension/
+4 · «Cargar descomprimida» → la carpeta descomprimida
+    (la que contiene manifest.json)
 5 · Abrir RootCause y pulsar Capturar (F5)
 ```
 
