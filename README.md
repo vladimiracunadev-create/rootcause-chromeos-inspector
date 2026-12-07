@@ -33,7 +33,8 @@
 **RootCause ChromeOS Inspector es el hermano de Chromebook de
 [rootcause-windows-inspector](https://github.com/vladimiracunadev-create/rootcause-windows-inspector),
 [rootcause-macos-inspector](https://github.com/vladimiracunadev-create/rootcause-macos-inspector),
-[rootcause-web-inspector](https://github.com/vladimiracunadev-create/rootcause-web-inspector)
+[rootcause-web-inspector](https://github.com/vladimiracunadev-create/rootcause-web-inspector),
+[rootcause-linux-inspector](https://github.com/vladimiracunadev-create/rootcause-linux-inspector)
 y [rootcause-server](https://github.com/vladimiracunadev-create/rootcause-server):**
 una extensión Manifest V3 que mide la presión real de recursos de un ChromeOS y
 que **declara en la misma pantalla todo lo que no pudo mirar**.
