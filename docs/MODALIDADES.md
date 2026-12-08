@@ -161,6 +161,10 @@ apksigner verify --print-certs rootcause-chromeos-inspector-android-v0.2.0.apk
 En la versión 0.2.0 debe decir
 `03be528066783fea8b66a1feb38d2195329eac5478e2b8f8cad0df6de6a5ae7b`.
 
+Esa misma huella la comprueba la CI: el workflow **APK** construye y firma a
+demanda y falla si el certificado no es el de siempre, porque un cambio de
+clave obligaría a desinstalar la app antes de actualizarla.
+
 ## Estado de validación
 
 Lo que se comprobó para la versión 0.2.0:

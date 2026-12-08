@@ -1,0 +1,70 @@
+name: APK
+
+# Construye y firma el APK a demanda, sin publicar nada.
+#
+# Existe por dos razones: poder probar la clave de firma sin cortar un release,
+# y comprobar que la que guarda el repositorio sigue siendo LA MISMA que firmó
+# las versiones anteriores. Si la huella del certificado cambia, un usuario con
+# la app instalada no puede actualizar: tendría que desinstalarla antes. Por eso
+# aquí es un fallo, no un aviso.
+
+on:
+  workflow_dispatch:
+    inputs:
+      huella_esperada:
+        description: 'SHA-256 del certificado que debe firmar el APK'
+        required: true
+        default: '03be528066783fea8b66a1feb38d2195329eac5478e2b8f8cad0df6de6a5ae7b'
+
+permissions:
+  contents: read
+
+jobs:
+  firmar:
+    name: Construir y firmar
+    # El runner ya trae el SDK de Android y un JDK: no se instala nada.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Preparar la clave de firma
+        env:
+          ROOTCAUSE_ANDROID_KEYSTORE: ${{ secrets.ROOTCAUSE_ANDROID_KEYSTORE }}
+          ROOTCAUSE_ANDROID_KEYSTORE_PASS: ${{ secrets.ROOTCAUSE_ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$ROOTCAUSE_ANDROID_KEYSTORE" ] || [ -z "$ROOTCAUSE_ANDROID_KEYSTORE_PASS" ]; then
+            echo "::error::faltan ROOTCAUSE_ANDROID_KEYSTORE o ROOTCAUSE_ANDROID_KEYSTORE_PASS"
+            exit 1
+          fi
+          mkdir -p "$HOME/.rootcause"
+          printf '%s' "$ROOTCAUSE_ANDROID_KEYSTORE" | base64 -d > "$HOME/.rootcause/android-release.jks"
+          printf '%s\n' "$ROOTCAUSE_ANDROID_KEYSTORE_PASS" > "$HOME/.rootcause/android-release.pass"
+          chmod 600 "$HOME/.rootcause/android-release.pass"
+
+      - name: Construir las modalidades
+        run: node scripts/build-modalities.mjs
+
+      - name: Construir y firmar el APK
+        run: node scripts/build-apk.mjs | tee apk.log
+
+      - name: La huella del certificado tiene que ser la de siempre
+        env:
+          ESPERADA: ${{ inputs.huella_esperada }}
+        run: |
+          OBTENIDA=$(grep -oE 'sha256 del certificado : [0-9a-f]{64}' apk.log | grep -oE '[0-9a-f]{64}')
+          echo "esperada: $ESPERADA"
+          echo "obtenida: $OBTENIDA"
+          if [ "$OBTENIDA" != "$ESPERADA" ]; then
+            echo "::error::la clave del repositorio NO es la que firmó las versiones anteriores; quien tenga la app instalada no podría actualizar"
+            exit 1
+          fi
+
+      - name: Abrir y contar lo que lleva el APK
+        run: node scripts/check-packages.mjs
+
+      - name: Borrar la clave del runner
+        if: always()
+        run: rm -rf "$HOME/.rootcause"
