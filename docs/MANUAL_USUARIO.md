@@ -8,7 +8,7 @@ la misma pantalla, **todo lo que no pudo mirar**.
 No es un antivirus. No borra nada. No bloquea nada. No manda nada a ninguna
 parte.
 
-## Las ocho pestañas
+## Las nueve pestañas
 
 | Pestaña | Qué verás |
 |---|---|
@@ -16,10 +16,11 @@ parte.
 | **Recursos** | Cada métrica capturada, con su nombre y su unidad |
 | **Almacenamiento** | Capacidad declarada por dispositivo. El espacio libre **no** es observable |
 | **Cobertura** | Superficie por superficie: disponible, parcial o no disponible, con el motivo |
+| **Verificar** | Abre un informe exportado y recalcula su huella SHA-256: dice si fue editado después de exportarse. Funciona con informes de cualquier modalidad |
 | **Historial** | Hasta 100 capturas locales, con su veredicto; se pueden abrir y borrar |
 | **Configuración** | Umbrales de advertencia y crítico, tema claro/oscuro/automático e idioma ES/EN |
 | **Manual** | Las cinco ideas que hay que entender antes de leer un veredicto |
-| **Acerca** | Versión, licencia y garantías |
+| **Acerca** | Versión, licencia, garantías y qué mide cada una de las cuatro modalidades |
 
 ## Cómo se lee el semáforo
 

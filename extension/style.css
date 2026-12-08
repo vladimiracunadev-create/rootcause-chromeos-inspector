@@ -37,7 +37,7 @@ main{padding:24px;max-width:1150px;width:100%;margin:0 auto}
 h1{font-size:30px;margin:20px 0 12px}
 h2{font-size:17px}
 p{overflow-wrap:anywhere}
-code{color:var(--muted);font-size:12px}
+code{display:block;margin-top:4px;color:var(--muted);font-size:12px;word-break:break-all}
 .panel,.verdict,.demo{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:10px;margin:10px 0}
 .verdict{font-weight:bold;font-size:18px}
 .demo{border-color:var(--warn);color:var(--warn);font-weight:bold}

@@ -51,4 +51,43 @@ for (const path of sources) {
   assert.doesNotMatch(code, PAGE_ACCESS, `browsing-data API referenced in ${path}`);
 }
 
-console.log(`Local-only guard passed over ${sources.length} files (static check, not a full security audit).`);
+
+// 6 · Las demás modalidades viven bajo `packages/` y tienen que cumplir lo
+//     mismo: ni sumideros de red, ni recursos remotos, ni APIs de navegación.
+const packaged = walk('packages').filter((path) => /\.(mjs|js|html|css)$/.test(path));
+assert.ok(packaged.length > 0, 'no package sources found');
+for (const path of packaged) {
+  const code = readFileSync(path, 'utf8');
+  assert.doesNotMatch(code, NETWORK_SINKS, `network or dynamic-code sink in ${path}`);
+  assert.doesNotMatch(code, REMOTE_URL, `remote resource referenced in ${path}`);
+  assert.doesNotMatch(code, PAGE_ACCESS, `browsing-data API referenced in ${path}`);
+}
+
+// 7 · El APK no puede pedir un solo permiso de Android. Sin `INTERNET` no hay
+//     forma de que hable con la red aunque el código lo intentara.
+const androidManifest = readFileSync('packages/android/AndroidManifest.xml', 'utf8');
+assert.doesNotMatch(androidManifest, /<uses-permission/, 'the APK must not declare any permission');
+assert.doesNotMatch(androidManifest, /android:usesCleartextTraffic="true"/, 'cleartext must stay off');
+
+// 8 · El Java tampoco abre sockets, y el WebView lleva la red bloqueada.
+const java = walk(join('packages', 'android', 'java')).filter((path) => path.endsWith('.java'));
+assert.ok(java.length > 0, 'no java sources found');
+const JAVA_NETWORK = /(java\.net|URLConnection|HttpURLConnection|Socket|OkHttp|DownloadManager)/;
+for (const path of java) {
+  const code = readFileSync(path, 'utf8').replaceAll(/https:\/\/[a-z0-9.-]+\.invalid\//g, '');
+  assert.doesNotMatch(code, JAVA_NETWORK, `network API referenced in ${path}`);
+  assert.doesNotMatch(code, REMOTE_URL, `remote resource referenced in ${path}`);
+}
+const activity = readFileSync(join('packages', 'android', 'java', 'dev', 'rootcause', 'chromeos', 'MainActivity.java'), 'utf8');
+for (const required of ['setBlockNetworkLoads(true)', 'setAllowFileAccess(false)', 'setAllowContentAccess(false)']) {
+  assert.ok(activity.includes(required), `MainActivity must keep ${required}`);
+}
+
+// 9 · El WebView usa un origen https sintético para que carguen los módulos ES.
+//     Tiene que vivir bajo `.invalid`, el dominio que la RFC 2606 reserva para
+//     que NUNCA resuelva: así ese origen no puede apuntar a un servidor real.
+const base = activity.match(/String BASE = "([^"]+)"/)?.[1];
+assert.ok(base, 'MainActivity must declare the synthetic BASE origin');
+assert.match(base, /^https:\/\/[a-z0-9.-]+\.invalid\/$/, `the WebView origin must be a reserved .invalid host, got ${base}`);
+
+console.log(`Local-only guard passed over ${sources.length + packaged.length + java.length} files across every modality (static check, not a full security audit).`);

@@ -30,3 +30,7 @@ jobs:
         run: node scripts/make-icons.mjs --check
       - name: Pruebas
         run: node --test
+      - name: Construir las modalidades
+        run: node scripts/build-modalities.mjs
+      - name: Abrir y contar lo que llevan los paquetes
+        run: node scripts/check-packages.mjs

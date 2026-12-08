@@ -5,3 +5,9 @@ dist/
 .env
 .DS_Store
 Thumbs.db
+
+# Claves de firma del APK. Nunca entran al repositorio: viven en ~/.rootcause/
+# y en los secretos del repositorio en GitHub.
+*.jks
+*.keystore
+*.pass

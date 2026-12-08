@@ -24,7 +24,7 @@ extensión acceso al sistema operativo.
 | Conexiones de red, exfiltración o dominios | No se inspecciona tráfico; es una renuncia deliberada |
 | Integridad del sistema, kernel o verified boot | Sin acceso al kernel ni a registros protegidos |
 | Extensiones instaladas, cookies o sesiones | Eso lo hace [Web Inspector](https://github.com/vladimiracunadev-create/rootcause-web-inspector) |
-| Estado de Android (ARC) o de Crostini | Contenedores aislados del navegador |
+| Estado de Android (ARC) o de Crostini **desde la extensión** | Contenedores aislados del navegador. Hay modalidades que entran en ellos, pero miden el contenedor, nunca el anfitrión → [MODALIDADES.md](MODALIDADES.md) |
 | Salud de la batería | Sin API disponible |
 | Espacio libre y ocupación del disco | `chrome.system.storage` solo expone capacidad |
 
@@ -45,4 +45,14 @@ la cobertura viaja siempre junto al veredicto, en pantalla y en el JSON.
 | Un servidor y la red que lo rodea | [rootcause-server](https://github.com/vladimiracunadev-create/rootcause-server) |
 
 Dentro de Crostini, cualquier herramienta de Linux ve el **contenedor**, no el
-ChromeOS anfitrión. No existe hoy una edición RootCause para Crostini.
+ChromeOS anfitrión. Lo mismo vale para Android (ARC).
+
+Desde la versión 0.2.0 el producto entra en esos dos contenedores con sus
+propias modalidades —un `.deb` para Crostini y un APK para Android— pero **no
+cambia nada de lo anterior**: siguen midiendo el contenedor. Lo que cambia es
+que ahora lo dicen por escrito en cada informe, con el hallazgo
+`container-not-host` y con `chromeos_host` declarado como no observable. Un
+informe de contenedor nunca da veredicto `normal`.
+
+Si lo que quieres es juzgar el Chromebook, la única modalidad que sirve es la
+extensión MV3.

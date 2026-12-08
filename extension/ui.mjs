@@ -1,12 +1,14 @@
-// Panel de diagnóstico. Todo el estado vive en `chrome.storage.local`.
-// Sin frameworks, sin bundler y sin un solo recurso remoto.
+// Panel de diagnóstico, compartido por todas las modalidades.
+// El acceso al equipo llega por `host.mjs`; aquí no se nombra ninguna API
+// concreta. Sin frameworks, sin bundler y sin un solo recurso remoto.
 
-import { DEFAULT_THRESHOLDS, HISTORY_LIMIT, PRODUCT_VERSION, thresholds } from './core/config.mjs';
-import { addHistory, capture, toExport } from './core/snapshot.mjs';
+import { DEFAULT_THRESHOLDS, HISTORY_LIMIT, MODALITIES, PRODUCT_VERSION, thresholds } from './core/config.mjs';
+import { addHistory, capture, toExport, verifyExport } from './core/snapshot.mjs';
+import host from './host.mjs';
 import { demoSnapshot } from './core/demo.mjs';
 import { describeFinding, DEFAULT_LOCALE, LOCALES, strings } from './core/strings/index.mjs';
 
-const PAGES = ['summary', 'resources', 'storage', 'coverage', 'history', 'settings', 'manual', 'about'];
+const PAGES = ['summary', 'resources', 'storage', 'coverage', 'verify', 'history', 'settings', 'manual', 'about'];
 const THEMES = ['auto', 'light', 'dark'];
 
 const state = {
@@ -15,6 +17,7 @@ const state = {
   settings: { ...DEFAULT_THRESHOLDS, theme: 'auto', locale: DEFAULT_LOCALE },
   page: 'summary',
   busy: false,
+  verification: null,
 };
 
 let t = strings(DEFAULT_LOCALE);
@@ -65,7 +68,10 @@ function renderChrome() {
   byId('skip').textContent = t.ui.skip;
   byId('nav').setAttribute('aria-label', t.ui.sections);
   byId('body').setAttribute('aria-label', t.ui.panel);
-  byId('capture').textContent = `${t.ui.capture} (F5)`;
+  const captureButton = byId('capture');
+  captureButton.textContent = host.capabilities.capture ? `${t.ui.capture} (F5)` : t.ui.capture;
+  captureButton.disabled = !host.capabilities.capture;
+  captureButton.title = host.capabilities.capture ? '' : t.ui.capture_unavailable;
   byId('export').textContent = t.ui.export;
 
   const nav = byId('nav');
@@ -129,7 +135,7 @@ function renderSettings(body) {
     render();
     setStatus(t.ui.saved);
     try {
-      await chrome.storage.local.set({ settings: next });
+      await host.storage.set({ settings: next });
     } catch (error) {
       setStatus(`${t.ui.error}: ${error.message}`);
     }
@@ -155,7 +161,7 @@ function renderHistory(body) {
   button(t.ui.history_clear, body, async () => {
     if (!confirm(t.ui.history_confirm)) return;
     try {
-      await chrome.storage.local.set({ history: [] });
+      await host.storage.set({ history: [] });
       state.history = [];
       render();
       setStatus(t.ui.history_cleared);
@@ -193,6 +199,38 @@ function renderSummary(body, snapshot) {
   }
 }
 
+/**
+ * Verificación de evidencia. Está en todas las modalidades, incluidas las que
+ * no miden nada: recalcular una huella no requiere leer el equipo.
+ */
+function renderVerify(body) {
+  el('p', t.ui.verify_hint, body, 'muted');
+  const picker = el('input', undefined, body);
+  Object.assign(picker, { type: 'file', accept: '.json,application/json', id: 'verify-file' });
+  picker.setAttribute('aria-label', t.ui.verify_pick);
+  picker.addEventListener('change', async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    try {
+      const report = JSON.parse(await file.text());
+      state.verification = { ...await verifyExport(report), file: file.name };
+    } catch (error) {
+      state.verification = { status: 'invalid', reason: 'not-json', file: file.name };
+    }
+    render();
+  });
+
+  const result = state.verification;
+  if (!result) return;
+  const label = { intact: t.ui.verify_intact, altered: t.ui.verify_altered }[result.status]
+    ?? t.ui.verify_invalid;
+  const box = panel(body, label, `${result.file} · ${result.reason}`);
+  if (result.status === 'invalid') return;
+  el('p', `${t.ui.verify_of} ${result.captured_at} · v${result.version} · ${t.scope[result.scope] ?? result.scope}`, box, 'muted');
+  el('code', `${t.ui.verify_declared}: ${result.declared}`, box);
+  el('code', `${t.ui.verify_recomputed}: ${result.recomputed}`, box);
+}
+
 function render() {
   const body = byId('body');
   body.replaceChildren();
@@ -208,10 +246,18 @@ function render() {
     for (const [title, detail] of t.manual) panel(body, title, detail);
     return;
   }
+  if (state.page === 'verify') { renderVerify(body); return; }
   if (state.page === 'about') {
+    const [name, measures] = t.modalities[host.id] ?? [host.id, ''];
     panel(body, `RootCause ChromeOS Inspector ${PRODUCT_VERSION}`,
-      'Apache-2.0 · Manifest V3 · JavaScript sin dependencias · sin telemetría.');
-    panel(body, t.ui.coverage_label, t.reason['chromeos-not-verified']);
+      'Apache-2.0 · JavaScript sin dependencias · sin telemetría.');
+    panel(body, `${t.ui.modality}: ${name}`, `${t.ui.measures}: ${measures}`);
+    el('h2', t.ui.modalities_title, body);
+    for (const modality of MODALITIES) {
+      const [other, what] = t.modalities[modality.id] ?? [modality.id, ''];
+      const box = panel(body, other, `${t.ui.measures}: ${what}`);
+      el('code', modality.artifact.replace('{v}', PRODUCT_VERSION), box);
+    }
     return;
   }
 
@@ -248,22 +294,23 @@ function render() {
 }
 
 async function refresh() {
+  if (!host.capabilities.capture) { setStatus(t.ui.capture_unavailable); return; }
   if (state.busy) return;
   state.busy = true;
   byId('capture').disabled = true;
   byId('export').disabled = true;
   setStatus(t.ui.capturing);
   try {
-    state.snapshot = await capture(chrome, state.settings);
-    const stored = await chrome.storage.local.get({ history: [] });
+    state.snapshot = await capture(host, state.settings);
+    const stored = await host.storage.get({ history: [] });
     state.history = addHistory(stored.history, state.snapshot);
-    await chrome.storage.local.set({ history: state.history });
+    await host.storage.set({ history: state.history });
     setStatus(t.ui.captured);
   } catch (error) {
     setStatus(`${t.ui.error}: ${error.message}`);
   } finally {
     state.busy = false;
-    byId('capture').disabled = false;
+    byId('capture').disabled = !host.capabilities.capture;
     render();
   }
 }
@@ -294,7 +341,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 try {
-  const stored = await chrome.storage.local.get({ history: [], settings: state.settings });
+  const stored = await host.storage.get({ history: [], settings: state.settings });
   state.history = Array.isArray(stored.history) ? stored.history : [];
   const limits = thresholds(stored.settings.warning, stored.settings.critical);
   state.settings = {

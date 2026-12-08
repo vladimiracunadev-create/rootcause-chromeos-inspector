@@ -1,0 +1,17 @@
+{
+  "name": "RootCause ChromeOS Inspector",
+  "short_name": "RootCause CrOS",
+  "description": "Verificador local de evidencia forense de ChromeOS. No mide el equipo: recalcula la huella SHA-256 de un informe exportado. Sin telemetría.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fa",
+  "theme_color": "#0a66a8",
+  "icons": [
+    { "src": "icons/icon48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "icons/icon128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "icons/icon128.png", "sizes": "128x128", "type": "image/png", "purpose": "maskable" }
+  ]
+}

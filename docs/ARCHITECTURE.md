@@ -2,9 +2,27 @@
 
 ## Principio
 
-Todo el acceso a `chrome.*` vive en dos archivos (`core/snapshot.mjs` y
-`core/collectors.mjs`). El motor de reglas no sabe que existe un navegador: es
-JavaScript puro, sin E/S, y por eso se puede probar entero sin Chrome.
+El panel no nombra ninguna API concreta. Todo el acceso al equipo llega por un
+**adaptador de anfitrión**, `host.mjs`, que cada modalidad aporta: la extensión
+lo apoya en `chrome.*`, Crostini en `/proc`, Android en un puente nativo, y la
+PWA declara que no puede medir. El motor de reglas no sabe que existe un
+navegador: es JavaScript puro, sin E/S, y por eso se puede probar entero sin
+Chrome.
+
+Esa es la razón de que el mismo `ui.mjs` viaje byte a byte en las cuatro
+modalidades. Lo que cambia entre ellas no es el panel: es qué puede leer de
+verdad cada una, y eso queda escrito en el `scope` de cada captura.
+
+| Modalidad | `host.mjs` | Fuente de las cifras | Alcance |
+|---|---|---|---|
+| Extensión MV3 | `extension/host.mjs` | `chrome.system.*` | `chromeos-browser-api` |
+| PWA | `packages/pwa/host.mjs` | ninguna | — |
+| Android | `packages/android/host-android.mjs` | puente nativo → `/proc` | `android-container-procfs` |
+| Crostini | `packages/crostini/host-procfs.mjs` | `node:fs` → `/proc` | `crostini-container-procfs` |
+
+`core/procfs.mjs` convierte el texto de `/proc` a la misma forma que devuelve
+`chrome.system.cpu.getInfo()`, así que los colectores y las reglas valen sin
+cambios para las cuatro.
 
 ```mermaid
 flowchart LR
@@ -28,17 +46,27 @@ rootcause-chromeos-inspector/
 │   ├── background.js        ← service worker: solo abre el panel
 │   ├── index.html           ← cascarón del panel, sin recursos remotos
 │   ├── style.css            ← tema claro y oscuro con variables CSS
-│   ├── ui.mjs               ← render, estado y persistencia
+│   ├── ui.mjs               ← render, estado y persistencia (compartido)
+│   ├── host.mjs             ← adaptador de anfitrión de ESTA modalidad
 │   ├── icons/               ← PNG generados desde código, verificados en CI
 │   └── core/
 │       ├── config.mjs       ← umbrales, pesos y superficies declaradas
 │       ├── collectors.mjs   ← TODA la normalización de `chrome.system.*`
-│       ├── rule_engine.mjs  ← las cuatro familias de regla, sin E/S
+│       ├── procfs.mjs       ← `/proc` → la misma forma, para los contenedores
+│       ├── rule_engine.mjs  ← las cinco familias de regla, sin E/S
 │       ├── snapshot.mjs     ← captura, JSON canónico y huella SHA-256
 │       ├── demo.mjs         ← captura de ejemplo marcada como `demo`
 │       └── strings/         ← ES y EN; los ids son neutrales al idioma
-├── scripts/                 ← guardianes de calidad, generador de iconos y CI local
-├── tests/                   ← 31 pruebas con `node:test`
+├── packages/
+│   ├── pwa/                 ← host sin medición, service worker y manifiesto web
+│   ├── android/             ← host de puente, manifiesto sin permisos y Java
+│   └── crostini/            ← host de `/proc`, CLI en español y su LEEME
+├── scripts/                 ← guardianes de calidad, empaquetadores y CI local
+│   ├── build-modalities.mjs ← extensión, PWA y Crostini en `dist/`
+│   ├── build-apk.mjs        ← aapt2 → javac → d8 → ZIP → zipalign → apksigner
+│   ├── check-packages.mjs   ← ABRE cada artefacto y cuenta lo que lleva dentro
+│   └── lib/archive.mjs      ← escritores propios de ZIP, TAR y AR
+├── tests/                   ← 46 pruebas con `node:test`
 ├── landing/                 ← página de producto en GitHub Pages
 └── .github/workflows/       ← ci.yml · release.yml · deploy-landing.yml
 ```

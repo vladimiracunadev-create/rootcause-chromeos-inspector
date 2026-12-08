@@ -43,6 +43,19 @@ export default {
     device: 'Dispositivo',
     not_available: 'N/D',
     fingerprint: 'Huella SHA-256',
+    verify_title: 'Verificar evidencia',
+    verify_hint: 'Abre un JSON exportado por cualquier modalidad. La huella se recalcula aquí mismo, sin red.',
+    verify_pick: 'Abrir JSON…',
+    verify_intact: 'Huella correcta: el informe no fue editado después de exportarse.',
+    verify_altered: 'Huella distinta: el informe fue editado después de exportarse.',
+    verify_invalid: 'No es un informe de este producto o le falta la huella.',
+    verify_declared: 'Huella declarada',
+    verify_recomputed: 'Huella recalculada',
+    verify_of: 'Informe de',
+    capture_unavailable: 'Esta modalidad no mide el equipo: solo verifica evidencia y muestra la demostración.',
+    modality: 'Modalidad',
+    modalities_title: 'Modalidades publicadas',
+    measures: 'Mide',
   },
   pages: {
     summary: 'Resumen',
@@ -53,6 +66,7 @@ export default {
     settings: 'Configuración',
     manual: 'Manual',
     about: 'Acerca',
+    verify: 'Verificar',
   },
   verdict: {
     normal: 'NORMAL', warning: 'ADVERTENCIA', critical: 'CRÍTICO', unknown: 'DESCONOCIDO',
@@ -64,6 +78,8 @@ export default {
     'chromeos-browser-api': 'ChromeOS verificado · APIs del navegador',
     'non-chromeos-browser-api': 'Plataforma distinta de ChromeOS',
     'platform-unverified': 'Plataforma no verificada',
+    'crostini-container-procfs': 'Contenedor Linux (Crostini) · no es el anfitrión',
+    'android-container-procfs': 'Contenedor Android · no es el anfitrión',
   },
   metrics: {
     os: 'Sistema operativo',
@@ -85,6 +101,9 @@ export default {
     'android-container-isolated': 'El entorno Android está aislado del navegador.',
     'crostini-container-isolated': 'El entorno Linux (Crostini) está aislado del navegador.',
     'no-battery-health-api': 'No existe API para medir la salud de la batería.',
+    'crostini-container-self-readable': 'El contenedor Linux puede leerse a sí mismo mediante /proc; eso no alcanza al anfitrión.',
+    'android-container-self-readable': 'El contenedor Android puede leerse a sí mismo mediante /proc; eso no alcanza al anfitrión.',
+    'container-cannot-read-chromeos-host': 'Desde dentro de un contenedor no existe forma de leer el ChromeOS anfitrión.',
   },
   findings: {
     'cpu-pressure': {
@@ -102,11 +121,22 @@ export default {
       evidence: (p) => `La plataforma informada es «${p.os}», no «cros»; no se capturaron recursos.`,
       recommendation: 'Ejecutar esta edición en un Chromebook. En otros sistemas, usar la edición Windows, macOS o Web.',
     },
+    'container-not-host': {
+      title: 'Se midió un contenedor, no el Chromebook',
+      evidence: (p) => `Las cifras de este informe describen el contenedor ${p.container === 'android' ? 'Android' : 'Linux (Crostini)'}, que está aislado del ChromeOS anfitrión.`,
+      recommendation: 'Para medir el Chromebook, usar la extensión MV3. Este informe no sirve para juzgar el anfitrión.',
+    },
     'surface-unavailable': {
       title: 'Superficie no inspeccionada',
       evidence: (p) => `La superficie «${p.surface}» no se pudo leer en este equipo.`,
       recommendation: 'El informe queda PARCIAL. Repetir la captura; si persiste, no leer el veredicto como completo.',
     },
+  },
+  modalities: {
+    extension: ['Extensión MV3', 'el ChromeOS anfitrión: CPU, RAM, capacidad de los discos y plataforma'],
+    pwa: ['App web instalable (PWA)', 'nada del equipo: solo verifica evidencia y abre la demostración'],
+    android: ['App Android (APK)', 'el contenedor Android, que está aislado del anfitrión'],
+    crostini: ['Paquete Linux para Crostini', 'el contenedor Linux, que está aislado del anfitrión'],
   },
   manual: [
     ['Diagnóstico primero', 'La captura es manual y explícita. No hay trabajo en segundo plano ni temporizadores.'],

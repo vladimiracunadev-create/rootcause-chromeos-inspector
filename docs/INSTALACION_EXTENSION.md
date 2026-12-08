@@ -1,5 +1,9 @@
 # Instalación en un Chromebook
 
+Este documento cubre **la extensión MV3**, que es la única modalidad que mide
+el Chromebook. Las otras tres —PWA, APK de Android y paquete de Crostini— se
+instalan de otra forma y miden otra cosa: [MODALIDADES.md](MODALIDADES.md).
+
 ## Instalar
 
 1. Descargar el ZIP de la extensión desde

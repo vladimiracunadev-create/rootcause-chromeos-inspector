@@ -43,6 +43,19 @@ export default {
     device: 'Device',
     not_available: 'N/A',
     fingerprint: 'SHA-256 fingerprint',
+    verify_title: 'Verify evidence',
+    verify_hint: 'Open a JSON exported by any modality. The fingerprint is recomputed here, with no network.',
+    verify_pick: 'Open JSON…',
+    verify_intact: 'Fingerprint matches: the report was not edited after export.',
+    verify_altered: 'Fingerprint differs: the report was edited after export.',
+    verify_invalid: 'Not a report from this product, or its fingerprint is missing.',
+    verify_declared: 'Declared fingerprint',
+    verify_recomputed: 'Recomputed fingerprint',
+    verify_of: 'Report from',
+    capture_unavailable: 'This modality does not measure the device: it only verifies evidence and shows the demo.',
+    modality: 'Modality',
+    modalities_title: 'Published modalities',
+    measures: 'Measures',
   },
   pages: {
     summary: 'Summary',
@@ -53,6 +66,7 @@ export default {
     settings: 'Settings',
     manual: 'Manual',
     about: 'About',
+    verify: 'Verify',
   },
   verdict: {
     normal: 'NORMAL', warning: 'WARNING', critical: 'CRITICAL', unknown: 'UNKNOWN',
@@ -64,6 +78,8 @@ export default {
     'chromeos-browser-api': 'Verified ChromeOS · browser APIs',
     'non-chromeos-browser-api': 'Platform other than ChromeOS',
     'platform-unverified': 'Platform not verified',
+    'crostini-container-procfs': 'Linux (Crostini) container · not the host',
+    'android-container-procfs': 'Android container · not the host',
   },
   metrics: {
     os: 'Operating system',
@@ -85,6 +101,9 @@ export default {
     'android-container-isolated': 'The Android container is isolated from the browser.',
     'crostini-container-isolated': 'The Linux (Crostini) container is isolated from the browser.',
     'no-battery-health-api': 'There is no API to measure battery health.',
+    'crostini-container-self-readable': 'The Linux container can read itself through /proc; that does not reach the host.',
+    'android-container-self-readable': 'The Android container can read itself through /proc; that does not reach the host.',
+    'container-cannot-read-chromeos-host': 'From inside a container there is no way to read the ChromeOS host.',
   },
   findings: {
     'cpu-pressure': {
@@ -102,11 +121,22 @@ export default {
       evidence: (p) => `The reported platform is "${p.os}", not "cros"; no resources were captured.`,
       recommendation: 'Run this edition on a Chromebook. On other systems use the Windows, macOS or Web edition.',
     },
+    'container-not-host': {
+      title: 'A container was measured, not the Chromebook',
+      evidence: (p) => `The figures in this report describe the ${p.container === 'android' ? 'Android' : 'Linux (Crostini)'} container, which is isolated from the ChromeOS host.`,
+      recommendation: 'To measure the Chromebook, use the MV3 extension. This report cannot judge the host.',
+    },
     'surface-unavailable': {
       title: 'Surface not inspected',
       evidence: (p) => `Surface "${p.surface}" could not be read on this device.`,
       recommendation: 'The report stays PARTIAL. Capture again; if it persists, do not read the verdict as complete.',
     },
+  },
+  modalities: {
+    extension: ['MV3 extension', 'the ChromeOS host: CPU, RAM, disk capacity and platform'],
+    pwa: ['Installable web app (PWA)', 'nothing on the device: it only verifies evidence and opens the demo'],
+    android: ['Android app (APK)', 'the Android container, which is isolated from the host'],
+    crostini: ['Linux package for Crostini', 'the Linux container, which is isolated from the host'],
   },
   manual: [
     ['Diagnosis first', 'Capture is manual and explicit. There is no background work and no timers.'],

@@ -63,5 +63,5 @@ test('thresholds must be ordered and inside 1-100', () => {
 
 test('every rule id is published in the catalogue', () => {
   assert.deepEqual(RULES.map((r) => r.id).sort(),
-    ['cpu-pressure', 'memory-pressure', 'platform-unverified', 'surface-unavailable']);
+    ['container-not-host', 'cpu-pressure', 'memory-pressure', 'platform-unverified', 'surface-unavailable']);
 });

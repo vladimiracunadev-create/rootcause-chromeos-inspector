@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-const ROOTS = ['extension', 'scripts', 'tests'];
+const ROOTS = ['extension', 'packages', 'scripts', 'tests'];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -20,7 +20,10 @@ for (const path of scripts) {
   execFileSync(process.execPath, ['--check', path], { stdio: 'pipe' });
 }
 
-const jsons = ['package.json', 'extension/manifest.json', ...files.filter((p) => p.endsWith('.json'))];
+const jsons = [
+  'package.json', 'extension/manifest.json', 'packages/pwa/manifest.webmanifest',
+  ...files.filter((p) => p.endsWith('.json')),
+];
 for (const path of jsons) JSON.parse(readFileSync(path, 'utf8'));
 
 console.log(`Syntax check passed: ${scripts.length} scripts, ${jsons.length} JSON files.`);

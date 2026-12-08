@@ -3,6 +3,7 @@
 | Documento | Para qué sirve |
 |---|---|
 | [MANUAL_USUARIO.md](MANUAL_USUARIO.md) | Qué es cada pestaña y cómo se lee un veredicto, en claro |
+| [MODALIDADES.md](MODALIDADES.md) | Qué formato corre en un Chromebook y qué mide cada uno |
 | [INSTALACION_EXTENSION.md](INSTALACION_EXTENSION.md) | Instalar, actualizar y desinstalar en un Chromebook |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Qué hace falta para usarlo y para desarrollarlo |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cómo está hecho y por qué está dividido así |

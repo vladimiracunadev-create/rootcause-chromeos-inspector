@@ -11,7 +11,7 @@
 ║  ╚═╝  ╚═╝ ╚═════╝  ╚═════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝ ╚═════╝╚══════╝╚══════╝      ║
 ║                                                                                   ║
 ║                     C H R O M E O S   I N S P E C T O R                           ║
-║          Sensor forense local para Chromebook · MV3 + JS · v0.1.0                ║
+║      Sensor forense local para Chromebook · 4 modalidades · JS · v0.2.0           ║
 ╚═══════════════════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -21,12 +21,14 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2020.11-green.svg)](docs/REQUIREMENTS.md)
 [![Dependencias](https://img.shields.io/badge/dependencias-0-success.svg)](docs/TESTING.md)
 [![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-cero-success.svg)](docs/POLITICA_DE_PRIVACIDAD_LOCAL.md)
-[![Pruebas](https://img.shields.io/badge/pruebas-31-success.svg)](docs/TESTING.md)
-[![Version](https://img.shields.io/badge/version-0.1.0-yellow.svg)](CHANGELOG.md)
+[![Pruebas](https://img.shields.io/badge/pruebas-46-success.svg)](docs/TESTING.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-yellow.svg)](CHANGELOG.md)
+[![Modalidades](https://img.shields.io/badge/modalidades-4-informational.svg)](docs/MODALIDADES.md)
 
 🌐 **[Página del producto →](https://vladimiracunadev-create.github.io/rootcause-chromeos-inspector/)**
 · 📘 **[Manual de usuario →](docs/MANUAL_USUARIO.md)**
 · 🛡️ **[Qué detecta hoy, y qué no →](docs/DETECCION_AMENAZAS.md)**
+· 📦 **[Qué modalidad corre en tu Chromebook →](docs/MODALIDADES.md)**
 
 ---
 
@@ -49,6 +51,36 @@ hueco declarado.
 Es un **sensor de apoyo a la decisión**, no un antivirus: no borra nada, no
 bloquea nada y no modifica el sistema. Captura cuando tú se lo pides, explica
 cada hallazgo con evidencia y deja un informe exportable con huella SHA-256.
+
+---
+
+## 📦 Las cuatro modalidades, y qué mide cada una
+
+El producto se entrega en cuatro formatos que **sí** corren en un Chromebook.
+Sólo uno de ellos mide el Chromebook.
+
+| Modalidad | Artefacto | Qué mide |
+|---|---|---|
+| **Extensión MV3** | `…-extension-v0.2.0.zip` | **El ChromeOS anfitrión**: CPU, RAM, capacidad, plataforma |
+| App web instalable (PWA) | `…-pwa-v0.2.0.zip` | Nada del equipo. Verifica evidencia y abre la demostración |
+| App Android (APK) | `…-android-v0.2.0.apk` | **El contenedor Android**, aislado del anfitrión |
+| Paquete Linux (Crostini) | `…-crostini-v0.2.0.deb` | **El contenedor Linux**, aislado del anfitrión |
+
+ChromeOS corre Android y Linux en contenedores aislados del sistema anfitrión.
+Desde dentro no hay forma de leerlo. Por eso toda captura hecha en un
+contenedor sale con el hallazgo **`container-not-host`** incorporado y con
+`chromeos_host` declarado como no observable: el informe no se puede confundir
+con un diagnóstico del Chromebook ni leyéndolo fuera de contexto.
+
+**No se publica un `.aab`**: un Android App Bundle no se instala en ningún
+equipo, es el formato de subida a Google Play, y este producto no se distribuye
+por ahí.
+
+Las cuatro verifican la huella SHA-256 de un informe exportado por cualquiera
+de ellas: comprobar evidencia no requiere leer el equipo.
+
+Detalle completo, con instalación paso a paso →
+[`docs/MODALIDADES.md`](docs/MODALIDADES.md)
 
 ---
 
@@ -193,18 +225,24 @@ rootcause-chromeos-inspector/
 │   ├── background.js        ← service worker: solo abre el panel
 │   ├── index.html           ← cascarón del panel, sin recursos remotos
 │   ├── style.css            ← tema claro y oscuro con variables CSS
-│   ├── ui.mjs               ← render, estado y persistencia
+│   ├── ui.mjs               ← render, estado y persistencia (compartido)
+│   ├── host.mjs             ← adaptador de anfitrión de ESTA modalidad
 │   ├── icons/               ← PNG generados desde código, verificados en CI
 │   └── core/
 │       ├── config.mjs       ← umbrales, pesos y superficies declaradas
 │       ├── collectors.mjs   ← TODA la normalización de `chrome.system.*`
-│       ├── rule_engine.mjs  ← las cuatro familias de regla, sin E/S
+│       ├── procfs.mjs       ← `/proc` → la misma forma, para los contenedores
+│       ├── rule_engine.mjs  ← las cinco familias de regla, sin E/S
 │       ├── snapshot.mjs     ← captura, JSON canónico y huella SHA-256
 │       ├── demo.mjs         ← captura de ejemplo marcada como `demo`
 │       └── strings/         ← ES y EN; los ids son neutrales al idioma
-├── scripts/                 ← guardianes de calidad, generador de iconos y CI local
-├── tests/                   ← 31 pruebas con `node:test`
-├── docs/                    ← 16 documentos
+├── packages/
+│   ├── pwa/                 ← host sin medición, service worker y manifiesto web
+│   ├── android/             ← host de puente, manifiesto sin permisos y Java
+│   └── crostini/            ← host de `/proc`, CLI en español y su LEEME
+├── scripts/                 ← guardianes de calidad, empaquetadores y CI local
+├── tests/                   ← 46 pruebas con `node:test`
+├── docs/                    ← 17 documentos
 ├── landing/                 ← página de producto en GitHub Pages
 └── .github/workflows/       ← ci.yml · release.yml · deploy-landing.yml
 ```
@@ -214,11 +252,15 @@ rootcause-chromeos-inspector/
 ## 🚀 Validación automática
 
 - **`ci.yml`** — sintaxis, guardián de «solo local», iconos regenerados y
-  comparados con su generador, y **31 pruebas** en una matriz de **Node 20, 22
-  y 24**.
+  comparados con su generador, **46 pruebas** en una matriz de **Node 20, 22 y
+  24**, y las **17 comprobaciones que abren los paquetes construidos** y cuentan
+  lo que llevan dentro.
 - **`release.yml`** — tag `v*` → puertas de calidad + coherencia de versión
-  (tag = `VERSION` = `manifest.json` = `package.json`) + ZIP de la extensión +
-  ZIP del código + `SHA256SUMS.txt` + release publicado con sus notas.
+  (tag = `VERSION` = `manifest.json` = `package.json`) + las cuatro modalidades
+  (ZIP de la extensión, ZIP de la PWA, `.deb` y `.tar.gz` de Crostini y el APK
+  firmado) + ZIP del código + `SHA256SUMS.txt` + release publicado con sus
+  notas. Sin clave de firma en los secretos, el APK se omite y el resto sale
+  igual: antes que un APK firmado con una clave desechable, ninguno.
 - **`deploy-landing.yml`** — página de producto en GitHub Pages.
 - Acciones **pinneadas a commit SHA** y permisos mínimos por workflow.
 
@@ -230,15 +272,16 @@ Réplica local: `sh scripts/ci-local.sh` · `./scripts/ci-local.ps1`
 
 ### ✅ Incluye
 
-- Extensión MV3 completa, con panel de 8 secciones en **español e inglés**
-- Motor de reglas con cuatro familias, **incluida la auditoría de su propia cobertura**
+- **Cuatro modalidades** que corren en un Chromebook: extensión MV3, PWA instalable, APK de Android y paquete `.deb` para Crostini
+- Panel de 9 secciones en **español e inglés**, idéntico byte a byte en las cuatro
+- Motor de reglas con cinco familias, **incluida la auditoría de su propia cobertura** y el sello `container-not-host` de toda captura hecha en un contenedor
 - Export JSON canónico con **huella SHA-256** verificable
 - Captura de demostración marcada como tal, para evaluar sin un Chromebook
 - Tema claro, oscuro y automático; navegación por teclado y enlace de salto
 - Historial local de 100 capturas y umbrales editables
 - Iconos PNG **generados desde código**, sin dependencias
-- **31 pruebas** y cuatro puertas de calidad reproducibles en local
-- 16 documentos: manual, arquitectura, heurísticas, privacidad, límites y operación
+- **46 pruebas** y seis puertas de calidad reproducibles en local, una de ellas abriendo los artefactos ya construidos
+- 17 documentos: modalidades, manual, arquitectura, heurísticas, privacidad, límites y operación
 - CI en tres versiones de Node, release por tag y landing en Pages
 
 ### ❌ No incluye

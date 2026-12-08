@@ -2,8 +2,8 @@
 // La captura es siempre explícita: no hay temporizadores ni trabajo de fondo.
 
 import {
-  CPU_SAMPLE_MS, DEFAULT_THRESHOLDS, HISTORY_LIMIT, PRODUCT, PRODUCT_VERSION,
-  SCHEMA_VERSION, UNOBSERVABLE_SURFACES,
+  CONTAINER_OF, CONTAINER_SURFACE, CPU_SAMPLE_MS, DEFAULT_THRESHOLDS, EXPECTED_SURFACES,
+  HISTORY_LIMIT, PRODUCT, PRODUCT_VERSION, SCHEMA_VERSION, SCOPE, UNOBSERVABLE_SURFACES,
 } from './config.mjs';
 import { cpuPercent, memoryInfo, platformInfo, storageInfo } from './collectors.mjs';
 import { evaluate } from './rule_engine.mjs';
@@ -12,12 +12,17 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 /**
  * Captura el estado observable del equipo.
- * @param api objeto compatible con `chrome` (inyectable para pruebas).
+ *
+ * @param api objeto compatible con `chrome` (inyectable para pruebas). Un
+ *   adaptador de contenedor declara además `api.scope`: entonces la captura
+ *   describe el contenedor y JAMÁS el ChromeOS anfitrión, y la regla
+ *   `container-not-host` lo deja escrito en el propio informe.
  */
 export async function capture(api, limits = DEFAULT_THRESHOLDS, sleep = wait) {
   const metrics = {};
   const coverage = {};
-  let scope = 'platform-unverified';
+  const container = CONTAINER_OF[api?.scope] ?? null;
+  let scope = container ? api.scope : SCOPE.UNVERIFIED;
 
   const collect = async (surface, fn) => {
     try {
@@ -30,11 +35,13 @@ export async function capture(api, limits = DEFAULT_THRESHOLDS, sleep = wait) {
 
   await collect('platform', async () => {
     const platform = platformInfo(await api.runtime.getPlatformInfo());
-    scope = platform.os === 'cros' ? 'chromeos-browser-api' : 'non-chromeos-browser-api';
+    if (!container) {
+      scope = platform.os === 'cros' ? SCOPE.HOST : SCOPE.FOREIGN;
+    }
     return platform;
   });
 
-  if (scope === 'chromeos-browser-api') {
+  if (scope === SCOPE.HOST || container) {
     await Promise.all([
       collect('cpu', async () => {
         const first = await api.system.cpu.getInfo();
@@ -52,7 +59,7 @@ export async function capture(api, limits = DEFAULT_THRESHOLDS, sleep = wait) {
       coverage.storage = { status: 'partial', reason: 'capacity-only-no-free-space' };
     }
   } else {
-    for (const surface of ['cpu', 'memory', 'storage']) {
+    for (const surface of EXPECTED_SURFACES) {
       coverage[surface] = { status: 'unavailable', reason: 'chromeos-not-verified' };
     }
   }
@@ -61,12 +68,23 @@ export async function capture(api, limits = DEFAULT_THRESHOLDS, sleep = wait) {
     coverage[surface] = { status: 'unavailable', reason };
   }
 
+  // En un contenedor se invierte el reparto: su propia superficie sí se lee,
+  // y el anfitrión pasa a ser lo que no se puede mirar.
+  if (container) {
+    coverage[CONTAINER_SURFACE[container]] = {
+      status: 'partial', reason: `${container}-container-self-readable`,
+    };
+    coverage.chromeos_host = {
+      status: 'unavailable', reason: 'container-cannot-read-chromeos-host',
+    };
+  }
+
   return {
     schema_version: SCHEMA_VERSION,
     product: PRODUCT,
     version: PRODUCT_VERSION,
     captured_at: new Date().toISOString(),
-    source: 'live',
+    source: container ? 'container' : 'live',
     scope,
     coverage,
     metrics,
@@ -101,6 +119,34 @@ export async function fingerprint(snapshot, subtle = globalThis.crypto.subtle) {
 /** Informe exportable: la captura más su huella verificable. */
 export async function toExport(snapshot, subtle) {
   return { ...snapshot, fingerprint: { algorithm: 'sha-256', value: await fingerprint(snapshot, subtle) } };
+}
+
+/**
+ * Vuelve a calcular la huella de un informe y la compara con la declarada.
+ * Es la operación que ofrecen TODAS las modalidades, incluidas las que no
+ * miden nada: verificar evidencia ajena no requiere leer el equipo.
+ */
+export async function verifyExport(report, subtle) {
+  if (!report || typeof report !== 'object' || Array.isArray(report)) {
+    return { status: 'invalid', reason: 'not-a-report-object' };
+  }
+  if (report.product !== PRODUCT) {
+    return { status: 'invalid', reason: 'foreign-product' };
+  }
+  const declared = report.fingerprint;
+  if (declared?.algorithm !== 'sha-256' || typeof declared.value !== 'string') {
+    return { status: 'invalid', reason: 'fingerprint-missing' };
+  }
+  const recomputed = await fingerprint(report, subtle);
+  return {
+    status: recomputed === declared.value ? 'intact' : 'altered',
+    reason: recomputed === declared.value ? 'fingerprint-matches' : 'fingerprint-mismatch',
+    declared: declared.value,
+    recomputed,
+    scope: report.scope,
+    captured_at: report.captured_at,
+    version: report.version,
+  };
 }
 
 /** Historial local acotado; la captura más reciente primero. */

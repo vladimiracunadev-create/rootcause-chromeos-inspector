@@ -27,6 +27,11 @@ h2{font-size:22px;margin:44px 0 10px;border-bottom:1px solid var(--line);padding
 .card strong{display:block;margin-bottom:6px}
 .card p{margin:0;color:var(--muted);font-size:15px}
 ul{color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+td{color:var(--muted)}
+td strong{color:inherit}
 .yes::before{content:"✔ ";color:var(--ok)}
 .no::before{content:"✘ ";color:var(--bad)}
 code{background:#0a1018;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:14px}
@@ -41,10 +46,10 @@ a{color:var(--accent)}
   <img src="icon.png" width="96" height="96" alt="Icono de RootCause ChromeOS Inspector">
   <p class="tag">ROOTCAUSE · CHROMEOS INSPECTOR</p>
   <h1>Diagnóstico primero.<br>Intervención después.</h1>
-  <p class="lead">Extensión Manifest V3 que mide la presión de recursos de un Chromebook y <strong>declara en pantalla todo lo que no puede ver</strong>. Sin telemetría, sin permisos de host, sin backend.</p>
+  <p class="lead">Cuatro modalidades que corren en un Chromebook y <strong>declaran en pantalla todo lo que no pueden ver</strong>. Sólo una mide el Chromebook, y lo dice. Sin telemetría, sin permisos de host, sin backend.</p>
   <div class="badges">
     <span>Apache-2.0</span><span>Manifest V3</span><span>Cero dependencias</span>
-    <span>Telemetría: cero</span><span>v0.1.0</span>
+    <span>Telemetría: cero</span><span>v0.2.0</span>
   </div>
   <div class="cta">
     <a class="primary" href="https://github.com/vladimiracunadev-create/rootcause-chromeos-inspector">Código y descargas →</a>
@@ -60,7 +65,21 @@ a{color:var(--accent)}
   <div class="card"><strong>¿Puedo demostrar cómo estaba hoy?</strong><p>Export JSON con huella SHA-256 del contenido canónico, que detecta cualquier edición posterior.</p></div>
 </div>
 
+<h2>Cuatro modalidades, y qué mide cada una</h2>
+<table>
+  <thead><tr><th>Modalidad</th><th>Qué mide</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Extensión MV3</strong></td><td><strong>El ChromeOS anfitrión</strong>: CPU, RAM, capacidad y plataforma</td></tr>
+    <tr><td>App web instalable (PWA)</td><td>Nada del equipo. Verifica evidencia y abre la demostración</td></tr>
+    <tr><td>App Android (APK)</td><td><strong>El contenedor Android</strong>, aislado del anfitrión</td></tr>
+    <tr><td>Paquete Linux (Crostini)</td><td><strong>El contenedor Linux</strong>, aislado del anfitrión</td></tr>
+  </tbody>
+</table>
+<p class="lead" style="margin-left:0;text-align:left">ChromeOS corre Android y Linux en contenedores aislados del sistema anfitrión, y desde dentro no hay forma de leerlo. Por eso toda captura hecha en un contenedor sale con el hallazgo <code>container-not-host</code> incorporado y nunca da veredicto NORMAL. <strong>No se publica un <code>.aab</code></strong>: no se instala en ningún equipo, es el formato de subida a Google Play.</p>
+<p class="lead" style="margin-left:0;text-align:left"><a href="https://github.com/vladimiracunadev-create/rootcause-chromeos-inspector/blob/main/docs/MODALIDADES.md">Qué modalidad te sirve, y cómo se instala cada una →</a></p>
+
 <h2>Instalar en un Chromebook</h2>
+<p class="lead" style="margin-left:0;text-align:left">La extensión, que es la única que mide el equipo:</p>
 <pre><code>1 · Descomprimir el ZIP en Archivos
 2 · Abrir chrome://extensions
 3 · Activar «Modo de desarrollador» de extensiones
@@ -73,9 +92,11 @@ a{color:var(--accent)}
   <li class="yes">CPU, memoria y capacidad de almacenamiento, vía APIs públicas de Chrome.</li>
   <li class="yes">Historial local de 100 capturas y umbrales editables.</li>
   <li class="no">No lee páginas, cookies, sesiones, historial de navegación ni identidad de los discos.</li>
-  <li class="no">No inspecciona procesos, kernel, red, batería, Android ni Crostini: no hay API para ello.</li>
+  <li class="yes">Cualquiera de las cuatro verifica la huella SHA-256 de un informe exportado por otra.</li>
+  <li class="no">No inspecciona procesos, kernel, red ni batería del anfitrión: no hay API para ello.</li>
+  <li class="no">Las modalidades Android y Crostini miden su contenedor, nunca el Chromebook. Cada informe suyo lo declara.</li>
   <li class="no">No es un antivirus. Un veredicto NORMAL no certifica que el equipo esté seguro.</li>
-  <li class="no">No publicado en la Chrome Web Store y sin validación en Chromebook físico todavía.</li>
+  <li class="no">No publicado en la Chrome Web Store ni en Google Play, y sin validación en Chromebook físico todavía.</li>
 </ul>
 
 <h2>Familia RootCause</h2>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sin un solo permiso declarado: la app no pide red, almacenamiento externo,
+  ubicación ni nada más. Lo que lee son /proc y StatFs del propio contenedor,
+  que no requieren permiso porque son del propio proceso.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.rootcause.chromeos">
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:hasFragileUserData="false">
+        <activity
+            android:name=".MainActivity"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:resizeableActivity="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

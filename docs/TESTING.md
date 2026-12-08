@@ -12,7 +12,8 @@ sh scripts/ci-local.sh      # Linux · macOS · Git Bash
 | Sintaxis | `node scripts/check-syntax.mjs` | Todo el JS compila y todos los JSON versionados parsean |
 | Solo local | `node scripts/check-local-only.mjs` | Permisos exactos, CSP cerrada, cero red, cero dependencias, versiones coherentes |
 | Iconos | `node scripts/make-icons.mjs --check` | Los PNG versionados coinciden byte a byte con su generador |
-| Pruebas | `node --test` | 31 pruebas unitarias sobre colectores, reglas, contrato e idiomas |
+| Pruebas | `node --test` | 46 pruebas unitarias sobre colectores, reglas, contrato, contenedores, /proc e idiomas |
+| Artefactos | `npm run build && npm run check:packages` | 17 comprobaciones abriendo los paquetes ya construidos |
 
 ## Qué cubren las pruebas
 
@@ -22,6 +23,13 @@ sh scripts/ci-local.sh      # Linux · macOS · Git Bash
 | `tests/rule_engine.test.mjs` | Severidades, umbrales personalizados, puntaje acotado, `surface-unavailable` y `platform-unverified` |
 | `tests/snapshot.test.mjs` | Captura simulada, cobertura declarada, JSON canónico, huella SHA-256 y detección de manipulación, historial acotado |
 | `tests/strings.test.mjs` | Que ES y EN cubran cada regla y cada motivo, con la misma estructura de claves |
+| `tests/containers.test.mjs` | Capturas desde Android y Crostini: alcance, `container-not-host`, anfitrión declarado como no observable, verificación de informes y catálogo de modalidades |
+| `tests/procfs.test.mjs` | Lectura de `/proc/stat` y `/proc/meminfo` con muestras reales, y que un `/proc` ilegible lance en vez de devolver cifras inventadas |
+
+La puerta de artefactos existe porque una build puede salir en verde y entregar
+un paquete vacío, con rutas del repositorio dentro o con un service worker que
+precarga ficheros que no viajan: `scripts/check-packages.mjs` abre cada ZIP,
+cada `.deb` y el APK y cuenta lo que llevan dentro.
 
 Las pruebas inyectan un `chrome` simulado: **no hacen falta Chrome ni un
 Chromebook** para correrlas enteras.

@@ -1,12 +1,12 @@
-# Contrato de evidencia 0.1
+# Contrato de evidencia 0.2
 
 ## Forma del informe
 
 ```json
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "product": "rootcause-chromeos-inspector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "captured_at": "2026-01-01T12:00:00.000Z",
   "source": "live",
   "scope": "chromeos-browser-api",
@@ -50,13 +50,56 @@
 }
 ```
 
+
+## Capturas hechas dentro de un contenedor
+
+Las modalidades Android y Crostini corren en contenedores aislados del
+ChromeOS anfitrión, así que sus cifras describen el contenedor. El contrato lo
+deja escrito en tres sitios a la vez, para que no dependa de que alguien lea
+una nota:
+
+1. `scope` vale `android-container-procfs` o `crostini-container-procfs`.
+2. `source` vale `container`.
+3. `findings` incluye **siempre** `container-not-host`, con severidad
+   `warning`. Por eso una captura de contenedor **nunca** da veredicto
+   `normal`.
+
+Además la cobertura se invierte respecto de la extensión:
+
+```json
+"coverage": {
+  "android":       { "status": "partial",     "reason": "android-container-self-readable" },
+  "chromeos_host": { "status": "unavailable", "reason": "container-cannot-read-chromeos-host" }
+}
+```
+
+`chromeos_host` sólo aparece en capturas de contenedor: en la extensión el
+anfitrión **es** lo que se mide, y no procede declararlo como hueco.
+
+## Verificar un informe
+
+Cualquier modalidad recalcula la huella del JSON canónico y la compara con la
+declarada. `verifyExport()` devuelve:
+
+| `status` | Significado |
+|---|---|
+| `intact` | La huella recalculada coincide: el informe no se editó |
+| `altered` | No coincide: el informe se editó después de exportarse |
+| `invalid` | No es un informe de este producto, o no trae huella |
+
+Con `invalid`, `reason` dice por qué: `not-a-report-object`, `foreign-product`
+o `fingerprint-missing`.
+
+En la CLI de Crostini el código de salida es `0` íntegro, `2` alterado y `1`
+ilegible o ajeno.
+
 ## Campos
 
 | Campo | Valores | Significado |
 |---|---|---|
-| `schema_version` | `"0.1"` | Versión de este contrato, no del producto |
-| `source` | `live` · `demo` | `demo` marca la captura de ejemplo; nunca es evidencia |
-| `scope` | `chromeos-browser-api` · `non-chromeos-browser-api` · `platform-unverified` | Dónde se capturó |
+| `schema_version` | `"0.2"` | Versión de este contrato, no del producto |
+| `source` | `live` · `container` · `demo` | `container` marca una captura hecha dentro de Android o Crostini; `demo` marca la de ejemplo, que nunca es evidencia |
+| `scope` | `chromeos-browser-api` · `non-chromeos-browser-api` · `platform-unverified` · `crostini-container-procfs` · `android-container-procfs` | Dónde se capturó. Los dos últimos describen un **contenedor**, no el Chromebook |
 | `coverage[s].status` | `available` · `partial` · `unavailable` | Qué se pudo mirar de cada superficie |
 | `coverage[s].reason` | código estable | Por qué; los textos viven en `core/strings/` |
 | `findings[].id` | id estable | Neutral al idioma, comparable entre equipos |

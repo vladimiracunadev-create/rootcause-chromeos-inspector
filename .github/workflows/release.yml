@@ -10,6 +10,8 @@ permissions:
 jobs:
   release:
     name: Empaquetar y publicar
+    # El runner ya trae un JDK y el SDK de Android, que es todo lo que necesita
+    # scripts/build-apk.mjs: no hace falta instalar nada más.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,14 +26,41 @@ jobs:
           node --test
       - name: Coherencia de versión
         run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
-      - name: Empaquetar
+      - name: Empaquetar las modalidades
+        run: node scripts/build-modalities.mjs
+      - name: Empaquetar el APK
+        # La clave de firma vive en los secretos del repositorio. Sin ella el
+        # APK no se publica: es preferible un release sin APK a uno firmado con
+        # una clave desechable, que no podría actualizar al ya instalado. El
+        # resto de modalidades sale igual.
+        env:
+          ROOTCAUSE_ANDROID_KEYSTORE: ${{ secrets.ROOTCAUSE_ANDROID_KEYSTORE }}
+          ROOTCAUSE_ANDROID_KEYSTORE_PASS: ${{ secrets.ROOTCAUSE_ANDROID_KEYSTORE_PASS }}
         run: |
-          mkdir -p dist
-          (cd extension && zip -qr "../dist/rootcause-chromeos-inspector-extension-$GITHUB_REF_NAME.zip" .)
+          if [ -z "$ROOTCAUSE_ANDROID_KEYSTORE" ]; then
+            echo "::warning::sin clave de firma; el APK no se construye en esta ejecución"
+            exit 0
+          fi
+          mkdir -p "$HOME/.rootcause"
+          printf '%s' "$ROOTCAUSE_ANDROID_KEYSTORE" | base64 -d > "$HOME/.rootcause/android-release.jks"
+          printf '%s\n' "$ROOTCAUSE_ANDROID_KEYSTORE_PASS" > "$HOME/.rootcause/android-release.pass"
+          chmod 600 "$HOME/.rootcause/android-release.pass"
+          node scripts/build-apk.mjs
+      - name: Código fuente y sumas
+        run: |
           git archive --format=zip --prefix=rootcause-chromeos-inspector/ \
             -o "dist/rootcause-chromeos-inspector-source-$GITHUB_REF_NAME.zip" HEAD
-          (cd dist && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
-      - name: Publicar prerelease
+          cd dist
+          sha256sum "rootcause-chromeos-inspector-source-$GITHUB_REF_NAME.zip" >> SHA256SUMS.txt
+          sort -o SHA256SUMS.txt SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Abrir y contar lo que llevan los paquetes
+        run: node scripts/check-packages.mjs
+      - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --notes-file .github/RELEASE_NOTES_TEMPLATE.md
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/*.zip dist/*.deb dist/*.tar.gz dist/SHA256SUMS.txt \
+            $(ls dist/*.apk 2>/dev/null) \
+            --verify-tag --notes-file .github/RELEASE_NOTES_TEMPLATE.md

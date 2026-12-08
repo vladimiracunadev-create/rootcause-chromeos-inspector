@@ -1,18 +1,22 @@
 {
   "name": "rootcause-chromeos-inspector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Sensor forense local de ChromeOS: extensión MV3 sin dependencias, sin permisos de host y sin telemetría.",
   "license": "Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=20.11" },
+  "engines": {
+    "node": ">=20.11"
+  },
   "scripts": {
     "test": "node --test",
+    "build": "node scripts/build-modalities.mjs",
+    "build:apk": "node scripts/build-apk.mjs",
     "check:syntax": "node scripts/check-syntax.mjs",
     "check:local-only": "node scripts/check-local-only.mjs",
     "check:icons": "node scripts/make-icons.mjs --check",
-    "icons": "node scripts/make-icons.mjs",
-    "ci": "npm run check:syntax && npm run check:local-only && npm run check:icons && npm test"
+    "check:packages": "node scripts/check-packages.mjs",
+    "ci": "npm run check:syntax && npm run check:local-only && npm run check:icons && npm test && npm run build && npm run check:packages"
   },
   "dependencies": {},
   "devDependencies": {}
