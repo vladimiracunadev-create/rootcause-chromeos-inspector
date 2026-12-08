@@ -38,8 +38,8 @@ y versionado según [SemVer](https://semver.org/lang/es/).
   entregar un paquete vacío.
 - [`docs/MODALIDADES.md`](docs/MODALIDADES.md): qué corre en un Chromebook, qué
   mide cada formato y cómo se instala.
-- 15 pruebas nuevas (46 en total) sobre contenedores, verificación de informes
-  y lectura de `/proc`.
+- 21 pruebas nuevas (52 en total) sobre contenedores, verificación de informes,
+  lectura de `/proc` y reproducibilidad del empaquetado.
 
 ### Cambiado
 
@@ -57,6 +57,17 @@ y versionado según [SemVer](https://semver.org/lang/es/).
   equipo: es el formato de subida a Google Play, que genera los APK a partir de
   él. Este producto no se distribuye por Play, así que el `.aab` sería un
   fichero inservible. Lo instalable en Android es el APK, y ese sí se publica.
+
+### Corregido tras publicar el tag
+
+- La cabecera gzip llevaba el byte del sistema que comprimió (3 en Unix, 10 en
+  Windows), único byte en que diferían el `.deb` y el `.tar.gz` construidos en
+  Windows y los publicados por la CI. Fijado a 3: ahora una build en Windows
+  desde `git archive v0.2.0` reproduce **byte a byte** los cuatro paquetes que
+  publicó la CI, y así está comprobado.
+- El workflow de la landing subía el artefacto y lo desplegaba en el mismo job,
+  y `deploy-pages` leía «Found 0 artifact(s)» antes de que el registro
+  estuviera disponible. Separado en dos jobs, que es el patrón documentado.
 
 ### Sin validar
 

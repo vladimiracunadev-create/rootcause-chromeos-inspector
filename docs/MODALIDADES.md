@@ -131,6 +131,36 @@ pestaña **Cobertura** de cada captura y en
 [LIMITACIONES.md](LIMITACIONES.md). Ninguna modalidad es un antivirus, y un
 veredicto `normal` no certifica que el equipo esté sano.
 
+## Reproducibilidad
+
+Los artefactos se construyen de forma determinista: fechas fijas, entradas
+ordenadas y una cabecera gzip que no delata el sistema que compiló. Quien
+quiera comprobar que lo publicado sale del código publicado:
+
+```sh
+git archive v0.2.0 | tar -x -C /tmp/rc && cd /tmp/rc
+node scripts/build-modalities.mjs
+sha256sum -c SHA256SUMS.txt   # las sumas del release
+```
+
+Hay que partir de `git archive`, no de un clon: un checkout con conversión de
+finales de línea (`core.autocrlf`) cambia el contenido de los ficheros y, por
+tanto, el del paquete.
+
+Comprobado para la versión 0.2.0: el ZIP de la extensión, el de la PWA, el
+`.deb` y el `.tar.gz` construidos en Windows desde `git archive v0.2.0` salen
+**byte a byte idénticos** a los que publicó la CI en Linux.
+
+El APK queda fuera de esa comprobación: va firmado, y la firma depende de una
+clave privada. Lo que sí se puede verificar es la huella de su certificado:
+
+```sh
+apksigner verify --print-certs rootcause-chromeos-inspector-android-v0.2.0.apk
+```
+
+En la versión 0.2.0 debe decir
+`03be528066783fea8b66a1feb38d2195329eac5478e2b8f8cad0df6de6a5ae7b`.
+
 ## Estado de validación
 
 Lo que se comprobó para la versión 0.2.0:

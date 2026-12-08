@@ -16,10 +16,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Subir y desplegar en el MISMO job hacía que `deploy-pages` consultara los
+  # metadatos del artefacto antes de que el registro estuviera disponible, y
+  # leyera «Found 0 artifact(s)». Separarlo en dos jobs es el patrón que
+  # documenta GitHub: cuando arranca el segundo, el artefacto ya está cerrado.
+  build:
+    name: Construir el sitio
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,5 +29,14 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: landing
+
+  deploy:
+    name: Publicar en Pages
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

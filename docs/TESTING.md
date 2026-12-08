@@ -12,7 +12,7 @@ sh scripts/ci-local.sh      # Linux · macOS · Git Bash
 | Sintaxis | `node scripts/check-syntax.mjs` | Todo el JS compila y todos los JSON versionados parsean |
 | Solo local | `node scripts/check-local-only.mjs` | Permisos exactos, CSP cerrada, cero red, cero dependencias, versiones coherentes |
 | Iconos | `node scripts/make-icons.mjs --check` | Los PNG versionados coinciden byte a byte con su generador |
-| Pruebas | `node --test` | 46 pruebas unitarias sobre colectores, reglas, contrato, contenedores, /proc e idiomas |
+| Pruebas | `node --test` | 52 pruebas unitarias sobre colectores, reglas, contrato, contenedores, /proc, empaquetado e idiomas |
 | Artefactos | `npm run build && npm run check:packages` | 17 comprobaciones abriendo los paquetes ya construidos |
 
 ## Qué cubren las pruebas
@@ -25,6 +25,7 @@ sh scripts/ci-local.sh      # Linux · macOS · Git Bash
 | `tests/strings.test.mjs` | Que ES y EN cubran cada regla y cada motivo, con la misma estructura de claves |
 | `tests/containers.test.mjs` | Capturas desde Android y Crostini: alcance, `container-not-host`, anfitrión declarado como no observable, verificación de informes y catálogo de modalidades |
 | `tests/procfs.test.mjs` | Lectura de `/proc/stat` y `/proc/meminfo` con muestras reales, y que un `/proc` ilegible lance en vez de devolver cifras inventadas |
+| `tests/archive.test.mjs` | Que los empaquetadores propios de ZIP, TAR y AR produzcan el mismo byte en dos builds, y que respeten los formatos que esperan Chrome, Android y dpkg |
 
 La puerta de artefactos existe porque una build puede salir en verde y entregar
 un paquete vacío, con rutas del repositorio dentro o con un service worker que

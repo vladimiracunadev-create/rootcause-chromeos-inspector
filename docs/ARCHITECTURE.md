@@ -66,7 +66,7 @@ rootcause-chromeos-inspector/
 │   ├── build-apk.mjs        ← aapt2 → javac → d8 → ZIP → zipalign → apksigner
 │   ├── check-packages.mjs   ← ABRE cada artefacto y cuenta lo que lleva dentro
 │   └── lib/archive.mjs      ← escritores propios de ZIP, TAR y AR
-├── tests/                   ← 46 pruebas con `node:test`
+├── tests/                   ← 52 pruebas con `node:test`
 ├── landing/                 ← página de producto en GitHub Pages
 └── .github/workflows/       ← ci.yml · release.yml · deploy-landing.yml
 ```

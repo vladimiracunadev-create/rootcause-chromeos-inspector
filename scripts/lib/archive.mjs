@@ -2,8 +2,13 @@
 // TAR+GZIP y AR (paquete .deb de Crostini).
 //
 // Por qué a mano: el repositorio declara cero dependencias, y la build tiene
-// que dar el mismo byte en Windows, en Linux y en CI. Las fechas van fijas y
-// las entradas ordenadas, así que dos builds del mismo árbol coinciden.
+// que dar el mismo byte en Windows, en Linux y en CI. Las fechas van fijas,
+// las entradas ordenadas y la cabecera gzip no delata el sistema, así que dos
+// builds del mismo árbol coinciden byte a byte.
+//
+// Esto vale para los MISMOS bytes de entrada: un checkout con finales de línea
+// convertidos (`core.autocrlf`) produce otro paquete, porque el contenido es
+// otro. Para comprobar reproducibilidad hay que partir de `git archive`.
 
 import { deflateRawSync, gzipSync } from 'node:zlib';
 
@@ -121,7 +126,13 @@ export function targz(entries) {
     if (pad) blocks.push(Buffer.alloc(pad, 0));
   }
   blocks.push(Buffer.alloc(1024, 0)); // fin de archivo
-  return gzipSync(Buffer.concat(blocks), { level: 9, mtime: 0 });
+  const gz = gzipSync(Buffer.concat(blocks), { level: 9, mtime: 0 });
+  // Byte 9 de la cabecera gzip: el sistema operativo que comprimió. zlib lo
+  // rellena con el de la máquina (3 en Unix, 10 en Windows), y era el ÚNICO
+  // byte en el que diferían el mismo paquete construido en Windows y en CI.
+  // Se fija a 3 para que la build sea reproducible en cualquier sistema.
+  gz[9] = 0x03;
+  return gz;
 }
 
 /** Escribe un archivo AR en formato común, que es el envoltorio de un .deb. */

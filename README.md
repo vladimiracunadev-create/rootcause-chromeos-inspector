@@ -241,7 +241,7 @@ rootcause-chromeos-inspector/
 │   ├── android/             ← host de puente, manifiesto sin permisos y Java
 │   └── crostini/            ← host de `/proc`, CLI en español y su LEEME
 ├── scripts/                 ← guardianes de calidad, empaquetadores y CI local
-├── tests/                   ← 46 pruebas con `node:test`
+├── tests/                   ← 52 pruebas con `node:test`
 ├── docs/                    ← 17 documentos
 ├── landing/                 ← página de producto en GitHub Pages
 └── .github/workflows/       ← ci.yml · release.yml · deploy-landing.yml
@@ -252,7 +252,7 @@ rootcause-chromeos-inspector/
 ## 🚀 Validación automática
 
 - **`ci.yml`** — sintaxis, guardián de «solo local», iconos regenerados y
-  comparados con su generador, **46 pruebas** en una matriz de **Node 20, 22 y
+  comparados con su generador, **52 pruebas** en una matriz de **Node 20, 22 y
   24**, y las **17 comprobaciones que abren los paquetes construidos** y cuentan
   lo que llevan dentro.
 - **`release.yml`** — tag `v*` → puertas de calidad + coherencia de versión
@@ -280,7 +280,7 @@ Réplica local: `sh scripts/ci-local.sh` · `./scripts/ci-local.ps1`
 - Tema claro, oscuro y automático; navegación por teclado y enlace de salto
 - Historial local de 100 capturas y umbrales editables
 - Iconos PNG **generados desde código**, sin dependencias
-- **46 pruebas** y seis puertas de calidad reproducibles en local, una de ellas abriendo los artefactos ya construidos
+- **52 pruebas** y seis puertas de calidad reproducibles en local, una de ellas abriendo los artefactos ya construidos
 - 17 documentos: modalidades, manual, arquitectura, heurísticas, privacidad, límites y operación
 - CI en tres versiones de Node, release por tag y landing en Pages
 

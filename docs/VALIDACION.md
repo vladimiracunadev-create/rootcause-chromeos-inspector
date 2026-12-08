@@ -7,7 +7,7 @@
 | `node scripts/check-syntax.mjs` | Aprobado |
 | `node scripts/check-local-only.mjs` | Aprobado |
 | `node scripts/make-icons.mjs --check` | Aprobado |
-| `node --test` | 46 pruebas aprobadas, con colectores simulados |
+| `node --test` | 52 pruebas aprobadas, con colectores simulados |
 | `node scripts/check-packages.mjs` | 17 comprobaciones aprobadas, abriendo los artefactos construidos |
 | Firma del APK (`apksigner verify`) | Aprobado con los esquemas v2 y v3 |
 | Panel de la modalidad Android con un puente de `/proc` simulado | Aprobado: devolvió las cifras exactas del simulacro y marcó `container-not-host` |
