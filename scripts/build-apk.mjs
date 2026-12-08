@@ -89,8 +89,19 @@ function findSdk() {
   if (!root) {
     fail('no se encontró el SDK de Android. Define ANDROID_HOME y vuelve a intentarlo.');
   }
-  const tools = highest(join(root, 'build-tools'), (path) => existsSync(join(path, exe('aapt2'))));
-  if (!tools) fail(`el SDK en ${root} no tiene build-tools con aapt2`);
+  // `aapt2` de dos versiones distintas de build-tools produce bytes distintos
+  // para el mismo proyecto. Para reproducir un APK concreto hay que fijar la
+  // misma versión que lo construyó: ROOTCAUSE_ANDROID_BUILD_TOOLS=37.0.0
+  const pinned = process.env.ROOTCAUSE_ANDROID_BUILD_TOOLS;
+  const toolsDir = join(root, 'build-tools');
+  const tools = pinned
+    ? { name: pinned, path: join(toolsDir, pinned) }
+    : highest(toolsDir, (path) => existsSync(join(path, exe('aapt2'))));
+  if (!tools || !existsSync(join(tools.path, exe('aapt2')))) {
+    fail(pinned
+      ? `el SDK en ${root} no tiene build-tools ${pinned} (lo pide ROOTCAUSE_ANDROID_BUILD_TOOLS)`
+      : `el SDK en ${root} no tiene build-tools con aapt2`);
+  }
   const platforms = highest(join(root, 'platforms'), (path) => existsSync(join(path, 'android.jar')));
   if (!platforms) fail(`el SDK en ${root} no tiene ninguna plataforma con android.jar`);
   return {
@@ -158,6 +169,7 @@ const sdk = findSdk();
 const jdkBin = findJdk();
 say(`SDK      : ${sdk.root}`);
 say(`           build-tools ${sdk.buildTools} · ${sdk.platform}`);
+say('           (los bytes del APK dependen de esta versión; la firma, no)');
 say(`JDK      : ${jdkBin}`);
 
 const resZip = join(WORK, 'res.zip');

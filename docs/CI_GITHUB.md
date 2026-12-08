@@ -41,6 +41,10 @@ El original vive en la máquina del autor, en `~/.rootcause/`:
 Si se pierden, no se puede volver a generar la misma clave, y cualquier APK
 futuro obligaría a desinstalar antes de actualizar.
 
+El APK **no** es reproducible byte a byte como los demás paquetes: `aapt2`
+cambia su salida entre versiones de build-tools. Lo invariable, y lo que decide
+si una actualización es posible, es el certificado.
+
 Huella del certificado en uso:
 `03be528066783fea8b66a1feb38d2195329eac5478e2b8f8cad0df6de6a5ae7b`.
 
@@ -52,7 +56,8 @@ Para cargarla o rotarla, desde la máquina que tiene el almacén:
 
 ```sh
 base64 -w 0 ~/.rootcause/android-release.jks | gh secret set ROOTCAUSE_ANDROID_KEYSTORE
-tr -d '
+tr -d '
+
 ' < ~/.rootcause/android-release.pass | gh secret set ROOTCAUSE_ANDROID_KEYSTORE_PASS
 ```
 

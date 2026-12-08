@@ -151,8 +151,18 @@ Comprobado para la versión 0.2.0: el ZIP de la extensión, el de la PWA, el
 `.deb` y el `.tar.gz` construidos en Windows desde `git archive v0.2.0` salen
 **byte a byte idénticos** a los que publicó la CI en Linux.
 
-El APK queda fuera de esa comprobación: va firmado, y la firma depende de una
-clave privada. Lo que sí se puede verificar es la huella de su certificado:
+El APK queda fuera de esa comprobación por dos motivos, y conviene decir los
+dos. Va firmado, y además `aapt2` produce bytes distintos según la versión de
+build-tools que lo construya: comprobado, la CI usó la 37.0.0 y la build local
+la 36.1.0, y el APK salió distinto con el mismo certificado. Para reproducir un
+APK concreto hay que fijar la misma versión:
+
+```sh
+ROOTCAUSE_ANDROID_BUILD_TOOLS=37.0.0 node scripts/build-apk.mjs
+```
+
+Lo que sí se verifica siempre, y es lo que importa para poder actualizar la app
+instalada, es la huella del certificado:
 
 ```sh
 apksigner verify --print-certs rootcause-chromeos-inspector-android-v0.2.0.apk
