@@ -9,6 +9,8 @@
 | `node scripts/make-icons.mjs --check` | Aprobado |
 | `node --test` | 71 pruebas aprobadas, con colectores simulados |
 | `node scripts/check-packages.mjs` | 17 comprobaciones aprobadas, abriendo los artefactos construidos |
+| Reproducibilidad de los cuatro paquetes sin firmar | Aprobado: construidos desde `git archive` del árbol publicado salen byte a byte idénticos a los de la copia de trabajo |
+| Continuidad de la clave de firma del APK | Aprobado: el certificado sigue siendo `03be5280…a5ae7b`, el de las versiones anteriores |
 | Firma del APK (`apksigner verify`) | Aprobado con los esquemas v2 y v3 |
 | Panel de la modalidad Android con un puente de `/proc` simulado | Aprobado: devolvió las cifras exactas del simulacro y marcó `container-not-host` |
 | Panel de la modalidad PWA en un navegador | Aprobado: captura deshabilitada y verificación correcta en los cuatro casos (íntegro, editado, ilegible, ajeno) |

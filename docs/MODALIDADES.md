@@ -151,11 +151,25 @@ sha256sum -c SHA256SUMS.txt   # las sumas del release
 
 Hay que partir de `git archive`, no de un clon: un checkout con conversión de
 finales de línea (`core.autocrlf`) cambia el contenido de los ficheros y, por
-tanto, el del paquete.
+tanto, el del paquete. `git archive` aplica `.gitattributes`, que fija `eol=lf`,
+y entrega siempre finales de línea LF.
+
+Ese detalle no es teórico. Una copia de trabajo creada **antes** de que el
+repositorio tuviera `.gitattributes` conserva ficheros con CRLF aunque lo
+guardado esté en LF: construir ahí da cuatro paquetes distintos de los de la
+CI, sin que nada en el código haya cambiado. Si te pasa, basta con volver a
+obtener los ficheros del repositorio.
 
 Comprobado para la versión 0.2.0: el ZIP de la extensión, el de la PWA, el
 `.deb` y el `.tar.gz` construidos en Windows desde `git archive v0.2.0` salen
 **byte a byte idénticos** a los que publicó la CI en Linux.
+
+Comprobado para la versión 0.3.0: los mismos cuatro paquetes, construidos en
+Windows desde `git archive` del árbol publicado, salen **byte a byte
+idénticos** a los de una build hecha sobre la copia de trabajo. Es la
+comprobación de que la build es determinista a partir del código; el cotejo
+contra los bytes de la CI en Linux queda **pendiente** hasta que se publique
+el release.
 
 El APK queda fuera de esa comprobación por dos motivos, y conviene decir los
 dos. Va firmado, y además `aapt2` produce bytes distintos según la versión de
@@ -174,8 +188,10 @@ instalada, es la huella del certificado:
 apksigner verify --print-certs rootcause-chromeos-inspector-android-v0.3.0.apk
 ```
 
-En la versión 0.2.0 debe decir
-`03be528066783fea8b66a1feb38d2195329eac5478e2b8f8cad0df6de6a5ae7b`.
+Desde la versión 0.2.0, y también en la 0.3.0, debe decir
+`03be528066783fea8b66a1feb38d2195329eac5478e2b8f8cad0df6de6a5ae7b`. Es el
+mismo certificado: una actualización del APK sólo se instala encima si la
+firma no cambió.
 
 Esa misma huella la comprueba la CI: el workflow **APK** construye y firma a
 demanda y falla si el certificado no es el de siempre, porque un cambio de
@@ -183,7 +199,8 @@ clave obligaría a desinstalar la app antes de actualizarla.
 
 ## Estado de validación
 
-Lo que se comprobó para la versión 0.2.0:
+Lo que se comprobó para la versión 0.3.0 (el detalle completo, en
+[VALIDACION.md](VALIDACION.md)):
 
 - Las cuatro modalidades se construyen y sus artefactos se abren y se cuentan
   con `scripts/check-packages.mjs` (17 comprobaciones sobre los ficheros ya
