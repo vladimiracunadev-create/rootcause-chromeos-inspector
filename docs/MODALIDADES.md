@@ -85,18 +85,34 @@ extensión.
 
 ### 3 · App Android (APK) — mide el contenedor Android
 
+> **Antes de activar ADB, lee esto.** Según la ayuda de Google, una vez
+> activada la depuración ADB **queda activa para todas las cuentas del equipo**
+> y **para desactivarla hay que hacer un Powerwash** (restablecimiento de
+> fábrica), que borra los datos locales. Un Chromebook gestionado por un
+> trabajo o un centro de estudios **no puede activarla**. El equipo **no** debe
+> estar en modo de desarrollador: desde Chrome 81 no hace falta para esto.
+
 Requiere, en ChromeOS:
 
-1. **Configuración → Avanzada → Desarrolladores → Entorno de desarrollo de
-   Linux**, activado.
-2. **Depuración por ADB** activada (reinicia el equipo y confirma el aviso).
+1. **Configuración → Acerca de ChromeOS → Desarrolladores → Entorno de
+   desarrollo de Linux**, activado.
+2. **Configuración → Avanzada → Desarrolladores**, panel izquierdo **Linux →
+   Desarrollar aplicaciones Android → Habilitar depuración ADB**, y
+   **Reiniciar**.
 3. En la terminal de Linux:
 
    ```sh
-   sudo apt install -y android-tools-adb
-   adb connect 100.115.92.2:5555
+   sudo apt install -y adb
+   adb connect arc
    adb install rootcause-chromeos-inspector-android-v0.3.0.apk
    ```
+
+   `adb connect arc` es la forma documentada de alcanzar el contenedor Android
+   desde la terminal de Linux. La primera vez aparece en pantalla una ventana
+   de autorización de depuración USB que hay que aceptar.
+
+Para actualizar: `adb install -r <apk>`, que sólo funciona porque la firma no
+cambia. Para desinstalar: `adb uninstall dev.rootcause.chromeos`.
 
 Queda en el lanzador. El APK **no pide un solo permiso de Android**: sin
 `INTERNET` no puede hablar con la red aunque el código lo intentara.
@@ -109,8 +125,13 @@ cambia entre versiones, hay que desinstalar antes de actualizar.
 
 Con el entorno de Linux activado, en su terminal:
 
+El paquete declara `Depends: nodejs (>= 18)`, así que conviene comprobar la
+versión antes de instalar: si `node --version` da menos de 18, `dpkg` fallará
+por dependencia y hay que instalar un Node más nuevo o usar el `.tar.gz`.
+
 ```sh
 sudo apt install -y nodejs
+node --version
 sudo dpkg -i rootcause-chromeos-inspector-crostini-v0.3.0.deb
 rootcause-chromeos capturar --salida informe.json
 ```
