@@ -11,10 +11,10 @@ corre, y hace algo útil, pero no puede mirar el anfitrión.
 
 | Modalidad | Artefacto | ¿Arranca en ChromeOS? | Qué mide | Alcance declarado |
 |---|---|---|---|---|
-| Extensión MV3 | `…-extension-v0.2.0.zip` | Sí, modo desarrollador | **El ChromeOS anfitrión**: CPU, RAM, capacidad y plataforma | `chromeos-browser-api` |
-| App web instalable (PWA) | `…-pwa-v0.2.0.zip` | Sí, se instala desde Chrome | Nada del equipo. Verifica evidencia y abre la demostración | — |
-| App Android | `…-android-v0.2.0.apk` | Sí, con Linux y ADB | **El contenedor Android**, aislado del anfitrión | `android-container-procfs` |
-| Paquete Linux (Crostini) | `…-crostini-v0.2.0.deb` | Sí, con Linux activado | **El contenedor Linux**, aislado del anfitrión | `crostini-container-procfs` |
+| Extensión MV3 | `…-extension-v0.3.0.zip` | Sí, modo desarrollador | **El ChromeOS anfitrión**: CPU, RAM, capacidad y plataforma | `chromeos-browser-api` |
+| App web instalable (PWA) | `…-pwa-v0.3.0.zip` | Sí, se instala desde Chrome | Nada del equipo. Verifica evidencia y abre la demostración | — |
+| App Android | `…-android-v0.3.0.apk` | Sí, con Linux y ADB | **El contenedor Android**, aislado del anfitrión | `android-container-procfs` |
+| Paquete Linux (Crostini) | `…-crostini-v0.3.0.deb` | Sí, con Linux activado | **El contenedor Linux**, aislado del anfitrión | `crostini-container-procfs` |
 | Android App Bundle | **no se publica** | **No. No se instala en ningún equipo** | — | — |
 
 ## Por qué los contenedores no sirven para juzgar el Chromebook
@@ -50,13 +50,19 @@ Lo instalable en Android es el **APK**, y ese sí se publica.
 
 ### 1 · Extensión MV3 — la que mide el Chromebook
 
-1. Descarga `rootcause-chromeos-inspector-extension-v0.2.0.zip`.
+1. Descarga `rootcause-chromeos-inspector-extension-v0.3.0.zip`.
 2. Descomprímelo. Los ficheros quedan **en la raíz** de la carpeta: dentro hay
    un `manifest.json`, no otra carpeta.
 3. Abre `chrome://extensions`.
 4. Activa **Modo de desarrollador** (arriba a la derecha).
 5. **Cargar descomprimida** y elige la carpeta que contiene `manifest.json`.
-6. Pulsa el icono de la extensión. Se abre el panel.
+6. Pulsa el icono de la extensión. El panel se abre **en su propia ventana**,
+   redimensionable y maximizable, no en una pestaña.
+
+Volver a pulsar el icono **enfoca la ventana que ya está abierta** en lugar de
+abrir otra, y respeta el tamaño y la posición que le hayas dado. Si tu Chrome
+no permite abrir una ventana propia (modo kiosco, perfil gestionado), el panel
+se abre en una pestaña: es la misma página y el mismo motor.
 
 No está en Chrome Web Store, así que el modo desarrollador es obligatorio.
 ChromeOS muestra un aviso al iniciar sesión mientras haya extensiones en ese
@@ -64,7 +70,7 @@ modo; es lo esperado.
 
 ### 2 · App web instalable (PWA) — sin modo desarrollador
 
-Sirve los ficheros del `…-pwa-v0.2.0.zip` desde cualquier origen `https` (o
+Sirve los ficheros del `…-pwa-v0.3.0.zip` desde cualquier origen `https` (o
 abre la landing del proyecto), y en Chrome usa **Instalar** en la barra de
 direcciones. Queda como una app más en el lanzador de ChromeOS.
 
@@ -89,7 +95,7 @@ Requiere, en ChromeOS:
    ```sh
    sudo apt install -y android-tools-adb
    adb connect 100.115.92.2:5555
-   adb install rootcause-chromeos-inspector-android-v0.2.0.apk
+   adb install rootcause-chromeos-inspector-android-v0.3.0.apk
    ```
 
 Queda en el lanzador. El APK **no pide un solo permiso de Android**: sin
@@ -105,7 +111,7 @@ Con el entorno de Linux activado, en su terminal:
 
 ```sh
 sudo apt install -y nodejs
-sudo dpkg -i rootcause-chromeos-inspector-crostini-v0.2.0.deb
+sudo dpkg -i rootcause-chromeos-inspector-crostini-v0.3.0.deb
 rootcause-chromeos capturar --salida informe.json
 ```
 
@@ -165,7 +171,7 @@ Lo que sí se verifica siempre, y es lo que importa para poder actualizar la app
 instalada, es la huella del certificado:
 
 ```sh
-apksigner verify --print-certs rootcause-chromeos-inspector-android-v0.2.0.apk
+apksigner verify --print-certs rootcause-chromeos-inspector-android-v0.3.0.apk
 ```
 
 En la versión 0.2.0 debe decir

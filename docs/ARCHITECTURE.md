@@ -26,7 +26,7 @@ cambios para las cuatro.
 
 ```mermaid
 flowchart LR
-    SW["background.js<br/>service worker"] -->|abre| P["index.html<br/>panel interno"]
+    SW["background.js<br/>service worker"] -->|chrome.windows.create| P["index.html<br/>ventana propia del panel"]
     P --> UI["ui.mjs<br/>render + estado"]
     UI --> SNAP["core/snapshot.mjs<br/>orquesta la captura"]
     SNAP --> COL["core/collectors.mjs<br/>chrome.system.*"]
@@ -43,7 +43,8 @@ flowchart LR
 rootcause-chromeos-inspector/
 ├── extension/
 │   ├── manifest.json        ← permisos exactos + CSP con `connect-src 'none'`
-│   ├── background.js        ← service worker: solo abre el panel
+│   ├── background.js        ← service worker (módulo ES): solo abre el panel
+│   ├── panel_window.mjs     ← ventana propia del panel (probada sin navegador)
 │   ├── index.html           ← cascarón del panel, sin recursos remotos
 │   ├── style.css            ← tema claro y oscuro con variables CSS
 │   ├── ui.mjs               ← render, estado y persistencia (compartido)
@@ -66,7 +67,7 @@ rootcause-chromeos-inspector/
 │   ├── build-apk.mjs        ← aapt2 → javac → d8 → ZIP → zipalign → apksigner
 │   ├── check-packages.mjs   ← ABRE cada artefacto y cuenta lo que lleva dentro
 │   └── lib/archive.mjs      ← escritores propios de ZIP, TAR y AR
-├── tests/                   ← 52 pruebas con `node:test`
+├── tests/                   ← 71 pruebas con `node:test`
 ├── landing/                 ← página de producto en GitHub Pages
 └── .github/workflows/       ← ci.yml · release.yml · deploy-landing.yml
 ```

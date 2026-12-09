@@ -1,62 +1,162 @@
-/* Tema claro y oscuro, conmutables desde Configuración. Sin recursos remotos. */
+/* Tema claro y oscuro, conmutables desde Configuración. Sin recursos remotos,
+   sin tipografías descargadas y sin animaciones: el equipo de referencia es un
+   Chromebook con Celeron y 8 GB, y la interfaz no debe competir con lo que se
+   está midiendo. */
 :root{
   --bg:#f3f6fa;--panel:#ffffff;--text:#152030;--muted:#5a6a80;--accent:#0a66a8;
   --line:#d3dce8;--hover:#e3ecf7;--ok:#1a7f5a;--warn:#8a5a00;--bad:#b32020;
+  --track:#dde5f0;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
   --bg:#101722;--panel:#192431;--text:#e7edf5;--muted:#9fb0c5;--accent:#56b7ef;
   --line:#33465b;--hover:#28445b;--ok:#51c99b;--warn:#f4c66a;--bad:#ff7777;
+  --track:#2a3a4d;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
   :root[data-theme="auto"]{
     --bg:#101722;--panel:#192431;--text:#e7edf5;--muted:#9fb0c5;--accent:#56b7ef;
     --line:#33465b;--hover:#28445b;--ok:#51c99b;--warn:#f4c66a;--bad:#ff7777;
+    --track:#2a3a4d;
     color-scheme:dark;
   }
 }
+
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;grid-template-columns:215px minmax(0,1fr);
+
+/* La ventana se reparte en dos columnas que NO crecen con el contenido: cada
+   una se desplaza por su cuenta. Así la navegación y la barra de herramientas
+   siguen a la vista con el panel lleno, que es la diferencia entre una
+   aplicación y una página larga. */
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-columns:198px minmax(0,1fr);overflow:hidden;
   background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column}
-header{padding:0 8px 24px}
-header strong{color:var(--accent);font-size:23px;letter-spacing:.03em}
-small{display:block;color:var(--muted)}
-nav{display:grid;gap:5px}
-button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 13px}
+
+aside{background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;
+  display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+header{padding:0 6px 16px}
+header strong{color:var(--accent);font-size:21px;letter-spacing:.03em;display:block}
+small{display:block;color:var(--muted);font-size:11px;letter-spacing:.06em}
+nav{display:grid;gap:3px}
+nav button{text-align:left;padding:7px 11px;border-color:transparent;background:none}
+nav button:hover{background:var(--hover)}
+nav button[aria-current=page]{background:var(--hover);border-color:var(--line);font-weight:600}
+.foot{margin-top:auto;padding-top:16px;color:var(--muted);font-size:11px}
+
+button,input,select{font:inherit;color:inherit;background:var(--panel);
+  border:1px solid var(--line);border-radius:7px;padding:7px 12px}
 button{cursor:pointer}
-button:hover,button[aria-current=page]{background:var(--hover)}
+button:hover{background:var(--hover)}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-nav button{text-align:left}
-.foot{margin-top:auto;color:var(--muted);font-size:12px}
-main{padding:24px;max-width:1150px;width:100%;margin:0 auto}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#status{color:var(--muted)}
-h1{font-size:30px;margin:20px 0 12px}
-h2{font-size:17px}
-p{overflow-wrap:anywhere}
-code{display:block;margin-top:4px;color:var(--muted);font-size:12px;word-break:break-all}
-.panel,.verdict,.demo{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:10px;margin:10px 0}
-.verdict{font-weight:bold;font-size:18px}
-.demo{border-color:var(--warn);color:var(--warn);font-weight:bold}
-.normal{color:var(--ok)}.warning{color:var(--warn)}.critical{color:var(--bad)}.unknown{color:var(--muted)}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.metric strong{display:block;font-size:25px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,
+main:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+main:focus{outline:none}
+
+/* Pegada arriba: capturar y exportar son las dos acciones de la aplicación y
+   no deberían perderse al bajar por un informe largo. */
+.toolbar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;
+  flex-wrap:wrap;padding:12px 22px;background:var(--bg);
+  border-bottom:1px solid var(--line)}
+.toolbar>.wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  width:100%;max-width:1100px;margin:0 auto}
+#capture{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+#capture:hover:not(:disabled){filter:brightness(1.08)}
+#capture:disabled{filter:none}
+#status{color:var(--muted);font-size:13px;margin-left:auto;text-align:right}
+
+#body{padding:16px 22px 32px;width:100%;max-width:1100px;margin:0 auto}
+[aria-busy="true"]{cursor:progress}
+
+h1{font-size:22px;margin:4px 0 14px;font-weight:600}
+h2{font-size:15px;margin:22px 0 6px;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted)}
+p{overflow-wrap:anywhere;margin:6px 0}
+code{display:block;margin-top:6px;color:var(--muted);font-size:11.5px;word-break:break-all}
+
+.panel,.verdict,.demo{background:var(--panel);border:1px solid var(--line);
+  padding:14px;border-radius:10px;margin:8px 0}
+.verdict{font-weight:600;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 10px;
+  align-items:baseline;border-left:4px solid var(--muted)}
+.verdict.normal{border-left-color:var(--ok)}
+.verdict.warning{border-left-color:var(--warn)}
+.verdict.critical{border-left-color:var(--bad)}
+.demo{border-color:var(--warn);color:var(--warn);font-weight:600}
+.normal{color:var(--ok)}.warning{color:var(--warn)}.critical{color:var(--bad)}
+.unknown{color:var(--muted)}
 .muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* Dos tarjetas de métrica por fila en la ventana de 1180 px, cuatro a pantalla
+   completa. `minmax` evita que una tarjeta se estreche hasta cortar la cifra. */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.metric{display:flex;flex-direction:column;gap:2px}
+.metric>span:first-child{color:var(--muted);font-size:12.5px;text-transform:uppercase;
+  letter-spacing:.04em}
+.metric strong{font-size:27px;line-height:1.15;font-variant-numeric:tabular-nums}
+
+/* La barra es la misma cifra dibujada: su valor es el porcentaje medido y su
+   color es la severidad que ya decidió el motor de reglas. No añade
+   información que no esté en el informe.
+
+   Es un <progress> nativo a propósito: no necesita estilo en línea -que la CSP
+   `style-src 'self'` bloquearía- y el navegador ya sabe exponerlo. La cifra va
+   además en texto al lado, así que la barra queda marcada como decorativa. */
+progress.meter{appearance:none;display:block;width:100%;height:7px;border:0;
+  border-radius:999px;background:var(--track);margin:6px 0 2px}
+progress.meter::-webkit-progress-bar{background:var(--track);border-radius:999px}
+progress.meter::-webkit-progress-value{background:var(--accent);border-radius:999px}
+progress.meter.normal::-webkit-progress-value{background:var(--ok)}
+progress.meter.warning::-webkit-progress-value{background:var(--warn)}
+progress.meter.critical::-webkit-progress-value{background:var(--bad)}
+
 label{display:block;margin:12px 0 5px}
 input{max-width:130px}
 select{max-width:100%;width:100%}
-.skip{position:absolute;left:-10000px}
-.skip:focus{left:10px;top:10px;background:var(--panel);padding:8px;z-index:10}
+input[type=file]{max-width:100%;width:100%;padding:10px;border-style:dashed}
+
+.skip{position:absolute;left:-10000px;color:var(--accent)}
+.skip:focus{left:10px;top:10px;background:var(--panel);padding:8px;z-index:10;
+  border:1px solid var(--line);border-radius:7px}
+
+/* Ventana estrecha o dividida a la mitad de la pantalla: la barra lateral se
+   aprieta antes de desaparecer, para no perder la navegación de golpe. */
+@media(max-width:1000px){
+  body{grid-template-columns:168px minmax(0,1fr)}
+  header strong{font-size:18px}
+  .toolbar,#body{padding-left:16px;padding-right:16px}
+}
+
+/* Ventana muy baja (media pantalla en horizontal): se recortan los huecos
+   verticales para que el resumen siga entrando sin desplazarse. */
+@media(max-height:560px){
+  aside{padding-top:10px}
+  header{padding-bottom:10px}
+  h1{font-size:19px;margin-bottom:8px}
+  .metric strong{font-size:22px}
+  #body{padding-top:10px}
+}
+
+/* Pantalla angosta: la navegación pasa arriba, en una fila desplazable. */
 @media(max-width:720px){
-  body{display:block}
-  aside{padding:10px;border-right:0;border-bottom:1px solid var(--line)}
-  header{padding-bottom:8px}
-  nav{display:flex;overflow-x:auto}
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  aside{border-right:0;border-bottom:1px solid var(--line);padding:8px;overflow:visible}
+  header{padding:0 4px 8px}
+  nav{display:flex;overflow-x:auto;gap:4px}
   nav button{white-space:nowrap}
   .foot{display:none}
-  main{padding:14px}
-  h1{font-size:24px}
+  .toolbar,#body{padding-left:14px;padding-right:14px}
+  #status{margin-left:0;text-align:left;width:100%}
 }
+
+/* Respeta la preferencia del sistema: aquí no hay animaciones que reducir,
+   pero tampoco se introduce ninguna por la puerta de atrás. */
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+
+/* Las tarjetas de Recursos llevan textos (sistema operativo, arquitectura) y
+   cifras cortas; a 27 px una ruta larga rompería la rejilla. */
+.metric strong.value{font-size:19px;word-break:break-word}

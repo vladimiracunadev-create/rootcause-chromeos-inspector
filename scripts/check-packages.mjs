@@ -126,6 +126,9 @@ check('el manifiesto web declara icono, alcance y modo de ventana', () => {
   assert.equal(manifest.display, 'standalone');
   assert.ok(manifest.icons.length >= 2);
   for (const icon of manifest.icons) assert.ok(pwa.has(icon.src), `falta el icono ${icon.src}`);
+  // Chrome no ofrece instalar una app web sin un icono de 192 px o mayor.
+  const mayor = Math.max(...manifest.icons.map((icon) => Number(icon.sizes.split('x')[0])));
+  assert.ok(mayor >= 192, `el icono mayor es de ${mayor} px; hacen falta 192 para poder instalarla`);
 });
 
 // ─── Crostini ────────────────────────────────────────────────────────────────

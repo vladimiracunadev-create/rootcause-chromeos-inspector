@@ -256,7 +256,7 @@ function buildAndroidTree() {
   cpSync(join(ROOT, 'packages', 'android', 'res'), join(dir, 'res'), { recursive: true });
   cpSync(join(ROOT, 'packages', 'android', 'java'), join(dir, 'java'), { recursive: true });
   // El icono del lanzador reutiliza el del producto, sin generar otro juego.
-  for (const [density, source] of [['mdpi', 'icon48.png'], ['xhdpi', 'icon128.png']]) {
+  for (const [density, source] of [['mdpi', 'icon48.png'], ['xhdpi', 'icon128.png'], ['xxxhdpi', 'icon192.png']]) {
     const target = join(dir, 'res', `mipmap-${density}`, 'ic_launcher.png');
     mkdirSync(join(target, '..'), { recursive: true });
     cpSync(join(ROOT, 'extension', 'icons', source), target);

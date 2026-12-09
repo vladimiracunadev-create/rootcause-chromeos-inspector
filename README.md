@@ -11,7 +11,7 @@
 ║  ╚═╝  ╚═╝ ╚═════╝  ╚═════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝ ╚═════╝╚══════╝╚══════╝      ║
 ║                                                                                   ║
 ║                     C H R O M E O S   I N S P E C T O R                           ║
-║      Sensor forense local para Chromebook · 4 modalidades · JS · v0.2.0           ║
+║      Sensor forense local para Chromebook · 4 modalidades · JS · v0.3.0           ║
 ╚═══════════════════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -21,8 +21,8 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2020.11-green.svg)](docs/REQUIREMENTS.md)
 [![Dependencias](https://img.shields.io/badge/dependencias-0-success.svg)](docs/TESTING.md)
 [![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-cero-success.svg)](docs/POLITICA_DE_PRIVACIDAD_LOCAL.md)
-[![Pruebas](https://img.shields.io/badge/pruebas-46-success.svg)](docs/TESTING.md)
-[![Version](https://img.shields.io/badge/version-0.2.0-yellow.svg)](CHANGELOG.md)
+[![Pruebas](https://img.shields.io/badge/pruebas-71-success.svg)](docs/TESTING.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-yellow.svg)](CHANGELOG.md)
 [![Modalidades](https://img.shields.io/badge/modalidades-4-informational.svg)](docs/MODALIDADES.md)
 
 🌐 **[Página del producto →](https://vladimiracunadev-create.github.io/rootcause-chromeos-inspector/)**
@@ -62,10 +62,10 @@ Sólo uno de ellos mide el Chromebook.
 
 | Modalidad | Artefacto | Qué mide |
 |---|---|---|
-| **Extensión MV3** | `…-extension-v0.2.0.zip` | **El ChromeOS anfitrión**: CPU, RAM, capacidad, plataforma |
-| App web instalable (PWA) | `…-pwa-v0.2.0.zip` | Nada del equipo. Verifica evidencia y abre la demostración |
-| App Android (APK) | `…-android-v0.2.0.apk` | **El contenedor Android**, aislado del anfitrión |
-| Paquete Linux (Crostini) | `…-crostini-v0.2.0.deb` | **El contenedor Linux**, aislado del anfitrión |
+| **Extensión MV3** | `…-extension-v0.3.0.zip` | **El ChromeOS anfitrión**: CPU, RAM, capacidad, plataforma |
+| App web instalable (PWA) | `…-pwa-v0.3.0.zip` | Nada del equipo. Verifica evidencia y abre la demostración |
+| App Android (APK) | `…-android-v0.3.0.apk` | **El contenedor Android**, aislado del anfitrión |
+| Paquete Linux (Crostini) | `…-crostini-v0.3.0.deb` | **El contenedor Linux**, aislado del anfitrión |
 
 ChromeOS corre Android y Linux en contenedores aislados del sistema anfitrión.
 Desde dentro no hay forma de leerlo. Por eso toda captura hecha en un
@@ -94,6 +94,7 @@ Detalle completo, con instalación paso a paso →
 2 · Descomprimirlo desde Archivos
 3 · chrome://extensions → activar «Modo de desarrollador» de extensiones
 4 · «Cargar descomprimida» → la carpeta descomprimida
+5 · Pulsa el icono: el panel se abre en su propia ventana, no en una pestaña
     (la que contiene manifest.json)
 5 · Abrir RootCause y pulsar Capturar (F5)
 ```
@@ -242,7 +243,7 @@ rootcause-chromeos-inspector/
 │   ├── android/             ← host de puente, manifiesto sin permisos y Java
 │   └── crostini/            ← host de `/proc`, CLI en español y su LEEME
 ├── scripts/                 ← guardianes de calidad, empaquetadores y CI local
-├── tests/                   ← 52 pruebas con `node:test`
+├── tests/                   ← 71 pruebas con `node:test`
 ├── docs/                    ← 17 documentos
 ├── landing/                 ← página de producto en GitHub Pages
 └── .github/workflows/       ← ci.yml · release.yml · deploy-landing.yml
@@ -253,7 +254,7 @@ rootcause-chromeos-inspector/
 ## 🚀 Validación automática
 
 - **`ci.yml`** — sintaxis, guardián de «solo local», iconos regenerados y
-  comparados con su generador, **52 pruebas** en una matriz de **Node 20, 22 y
+  comparados con su generador, **71 pruebas** en una matriz de **Node 20, 22 y
   24**, y las **17 comprobaciones que abren los paquetes construidos** y cuentan
   lo que llevan dentro.
 - **`release.yml`** — tag `v*` → puertas de calidad + coherencia de versión
@@ -281,7 +282,7 @@ Réplica local: `sh scripts/ci-local.sh` · `./scripts/ci-local.ps1`
 - Tema claro, oscuro y automático; navegación por teclado y enlace de salto
 - Historial local de 100 capturas y umbrales editables
 - Iconos PNG **generados desde código**, sin dependencias
-- **52 pruebas** y seis puertas de calidad reproducibles en local, una de ellas abriendo los artefactos ya construidos
+- **71 pruebas** y seis puertas de calidad reproducibles en local, una de ellas abriendo los artefactos ya construidos
 - 17 documentos: modalidades, manual, arquitectura, heurísticas, privacidad, límites y operación
 - CI en tres versiones de Node, release por tag y landing en Pages
 

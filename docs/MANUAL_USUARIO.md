@@ -41,6 +41,19 @@ como completo sería peor que no diagnosticar.
 |---|---|
 | `F5` | Capturar |
 | `Ctrl` + `E` | Exportar el informe JSON |
+| `↑` `↓` `←` `→` | Moverse entre secciones, con el foco en la barra lateral |
+| `Inicio` / `Fin` | Primera y última sección |
+| `Tab` | Recorrer los controles; el foco siempre se ve |
+
+## La ventana
+
+En la extensión, el icono abre el panel en **su propia ventana**, no en una
+pestaña: se redimensiona, se maximiza y se cierra como cualquier aplicación.
+Volver a pulsar el icono enfoca la ventana que ya está abierta, respetando el
+tamaño que le hayas dado, en lugar de abrir una segunda.
+
+Si tu Chrome no permite una ventana propia, el panel se abre en una pestaña.
+Es la misma página y el mismo motor.
 
 ## La captura de demostración
 

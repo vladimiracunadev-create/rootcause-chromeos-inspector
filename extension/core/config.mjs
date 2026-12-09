@@ -3,7 +3,7 @@
 
 export const SCHEMA_VERSION = '0.2';
 export const PRODUCT = 'rootcause-chromeos-inspector';
-export const PRODUCT_VERSION = '0.2.0';
+export const PRODUCT_VERSION = '0.3.0';
 
 /** Umbrales por defecto, editables desde la pestaña Configuración. */
 export const DEFAULT_THRESHOLDS = Object.freeze({ warning: 80, critical: 95 });
@@ -52,6 +52,23 @@ export const UNOBSERVABLE_SURFACES = Object.freeze({
   android: 'android-container-isolated',
   linux: 'crostini-container-isolated',
   battery: 'no-battery-health-api',
+});
+
+/**
+ * Métrica → superficie de cobertura que explica su ausencia.
+ *
+ * El panel recorre ESTA lista, no las métricas que llegaron: una métrica que
+ * falta tiene que aparecer como NO OBSERVABLE con su motivo. Si sólo se
+ * pintara lo recibido, un informe incompleto se leería como completo.
+ */
+export const METRIC_SURFACE = Object.freeze({
+  os: 'platform',
+  architecture: 'platform',
+  logical_cpu: 'cpu',
+  cpu_percent: 'cpu',
+  memory_total_bytes: 'memory',
+  memory_available_bytes: 'memory',
+  memory_used_percent: 'memory',
 });
 
 /** Superficies que sí deberían leerse en un alcance que mide. */

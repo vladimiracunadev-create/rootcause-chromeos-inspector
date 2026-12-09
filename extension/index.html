@@ -15,13 +15,15 @@
       <small id="brand-sub">CHROMEOS INSPECTOR</small>
     </header>
     <nav id="nav" aria-label="Secciones"></nav>
-    <p class="foot" id="foot">v0.2.0 · Solo local</p>
+    <p class="foot" id="foot">v0.3.0 · Solo local</p>
   </aside>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="toolbar">
-      <button id="capture">Capturar (F5)</button>
-      <button id="export" disabled>Exportar JSON</button>
-      <span id="status" role="status">Sin captura</span>
+      <div class="wrap">
+        <button id="capture">Capturar (F5)</button>
+        <button id="export" disabled>Exportar JSON</button>
+        <span id="status" role="status" aria-live="polite">Sin captura</span>
+      </div>
     </div>
     <section id="body" aria-label="Panel de diagnóstico"></section>
   </main>

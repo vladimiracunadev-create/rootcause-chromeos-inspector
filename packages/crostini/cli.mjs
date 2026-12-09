@@ -10,7 +10,7 @@
 // una captura.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { argv, exit, stdout } from 'node:process';
+import { argv, exit, platform, stdout } from 'node:process';
 import {
   DEFAULT_THRESHOLDS, MODALITIES, PRODUCT, PRODUCT_VERSION, thresholds,
 } from '../../extension/core/config.mjs';
@@ -64,10 +64,16 @@ function imprimirResumen(snapshot) {
   say(`Alcance   : ${t.scope[snapshot.scope] ?? snapshot.scope}`);
   say(`Capturado : ${snapshot.captured_at}`);
   say(`Veredicto : ${t.verdict[snapshot.verdict]} · ${t.ui.score} ${snapshot.score}/100 · ${t.ui.coverage_label} ${t.assessment[snapshot.assessment]}`);
+  // Una métrica que falta se declara NO OBSERVABLE, igual que en el panel:
+  // un guion se podría leer como un cero medido.
   const cpu = snapshot.metrics.cpu_percent;
   const ram = snapshot.metrics.memory_used_percent;
-  say(`CPU       : ${cpu === undefined ? t.ui.not_available : `${cpu} %`} (${snapshot.metrics.logical_cpu ?? '?'} lógicas)`);
-  say(`RAM       : ${ram === undefined ? t.ui.not_available : `${ram} %`}`);
+  const gib = (bytes) => `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
+  say(`CPU       : ${cpu === undefined ? t.ui.not_observable : `${cpu} % (${snapshot.metrics.logical_cpu ?? '?'} lógicas)`}`);
+  say(`RAM       : ${ram === undefined ? t.ui.not_observable : `${ram} % de ${gib(snapshot.metrics.memory_total_bytes)}`}`);
+  const discos = snapshot.metrics.storage_devices ?? [];
+  say(`Capacidad : ${discos.length === 0 ? t.ui.not_observable : discos.map((d) => `${d.type} ${gib(d.capacity_bytes)}`).join(' · ')}`);
+  say(`            ${t.reason['capacity-only-no-free-space']}`);
   say();
   say(`${t.ui.findings}:`);
   for (const finding of snapshot.findings) {
@@ -80,6 +86,14 @@ function imprimirResumen(snapshot) {
 }
 
 async function capturar(options) {
+  // Fuera de Linux no hay contenedor que medir. Sin esta guarda, la captura
+  // leeria el disco del sistema anfitrion y lo etiquetaria como «contenedor
+  // Crostini»: una atribucion falsa, que es justo lo que este producto no
+  // puede permitirse. Se rechaza en vez de informar algo que no es.
+  if (platform !== 'linux') {
+    throw new Error(`esta modalidad solo mide un contenedor Linux; aqui el sistema es «${platform}». `
+      + 'Para medir el Chromebook, usa la extension MV3.');
+  }
   const snapshot = await capture(host, options.umbrales);
   const report = await toExport(snapshot);
   imprimirResumen(snapshot);

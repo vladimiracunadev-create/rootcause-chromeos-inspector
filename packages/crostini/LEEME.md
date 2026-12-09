@@ -18,13 +18,13 @@ En la terminal de Linux del Chromebook:
 
 ```sh
 sudo apt install -y nodejs
-sudo dpkg -i rootcause-chromeos-inspector-crostini-v0.2.0.deb
+sudo dpkg -i rootcause-chromeos-inspector-crostini-v0.3.0.deb
 ```
 
 Sin `dpkg`, el `.tar.gz` lleva el mismo contenido:
 
 ```sh
-sudo tar -xzf rootcause-chromeos-inspector-crostini-v0.2.0.tar.gz -C /
+sudo tar -xzf rootcause-chromeos-inspector-crostini-v0.3.0.tar.gz -C /
 ```
 
 ## Usar

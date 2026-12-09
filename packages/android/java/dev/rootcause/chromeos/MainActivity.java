@@ -44,7 +44,14 @@ public final class MainActivity extends Activity {
         view.setWebViewClient(new AssetOnlyClient(getAssets(), BASE));
         view.addJavascriptInterface(new ContainerBridge(this), "RootCauseContainer");
 
+        // En un Chromebook se usa con teclado y raton: el WebView tiene que
+        // poder tomar el foco para que el tabulador y las flechas recorran el
+        // panel igual que en la extension.
+        view.setFocusable(true);
+        view.setFocusableInTouchMode(true);
+
         setContentView(view);
+        view.requestFocus();
         if (state == null) {
             view.loadUrl(BASE + "index.html");
         } else {

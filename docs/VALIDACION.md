@@ -7,13 +7,21 @@
 | `node scripts/check-syntax.mjs` | Aprobado |
 | `node scripts/check-local-only.mjs` | Aprobado |
 | `node scripts/make-icons.mjs --check` | Aprobado |
-| `node --test` | 52 pruebas aprobadas, con colectores simulados |
+| `node --test` | 71 pruebas aprobadas, con colectores simulados |
 | `node scripts/check-packages.mjs` | 17 comprobaciones aprobadas, abriendo los artefactos construidos |
 | Firma del APK (`apksigner verify`) | Aprobado con los esquemas v2 y v3 |
 | Panel de la modalidad Android con un puente de `/proc` simulado | Aprobado: devolvió las cifras exactas del simulacro y marcó `container-not-host` |
 | Panel de la modalidad PWA en un navegador | Aprobado: captura deshabilitada y verificación correcta en los cuatro casos (íntegro, editado, ilegible, ajeno) |
 | CLI de Crostini: captura y verificación | Aprobado: detectó un informe manipulado y salió con código 2 |
 | Render del panel con la captura de demostración | Aprobado en un navegador de escritorio, servido desde `127.0.0.1` |
+| Las nueve secciones, con y sin captura cargada | Aprobado: todas renderizan sin un solo error de JavaScript en consola |
+| Panel a 1180×680 (el tamaño de la ventana nueva), 760×520 y 600×620 | Aprobado: la barra lateral se aprieta y después pasa arriba; las tarjetas no se cortan |
+| Tema oscuro | Aprobado en un navegador, con `prefers-color-scheme: dark` |
+| Navegación con flechas en la barra lateral | Aprobado en un navegador: `↓↓` + `Intro` cambió de sección, con el foco visible |
+| Métrica ausente marcada `NO OBSERVABLE` | Aprobado: con una captura sin CPU, Resumen y Recursos lo declaran y muestran el motivo |
+| Verificación de huella en el navegador | Aprobado en los cuatro casos: íntegro, editado, producto ajeno y sin huella |
+| CLI de Crostini fuera de Linux | Aprobado: se niega a capturar y sale con código 1, en vez de etiquetar el disco del anfitrión como contenedor |
+| Lógica de la ventana propia | Aprobado: 13 pruebas con un doble del navegador cubren creación, reutilización, id caduco, cierre, reinicio y fallo de cada API |
 
 ## Pendiente en un Chromebook físico
 
@@ -25,7 +33,10 @@
 | Instalación de la PWA desde Chrome, y su uso sin conexión | **Pendiente** |
 | Registro del service worker de la PWA en ejecución | **Pendiente**: el navegador usado en la build los tiene deshabilitados; sólo se comprobó, abriendo el paquete, que su lista de precarga coincide con los ficheros entregados |
 | Lectura de `/proc` dentro de ARCVM y de Crostini reales | **Pendiente**: se probó con muestras de texto de `/proc` de un Linux |
-| Pantalla pequeña y navegación con teclado | **Pendiente** |
+| Pantalla pequeña y navegación con teclado | **Pendiente** en el equipo; comprobado en un navegador de escritorio con la ventana a tamaños de Chromebook, que no es lo mismo |
+| **La ventana propia en un Chrome real** | **Pendiente**: `chrome.windows.create` no se ejecutó en ningún navegador. Sólo se probó la lógica contra un doble, porque el navegador de la build no carga extensiones descomprimidas. Abrir, enfocar, redimensionar, maximizar y reabrir en ChromeOS están sin verificar |
+| Tamaño de ventana del APK (`<layout>`) en ChromeOS | **Pendiente**: sólo se verificó que el manifiesto lo declara |
+| Instalación de la PWA con los iconos nuevos de 192 y 512 px | **Pendiente**: se verificó que viajan en el paquete y que el manifiesto los declara, no que Chrome ofrezca instalarla |
 | Instalación, actualización y desinstalación | **Pendiente** |
 | Exportación, huella SHA-256 y borrado de historial en dispositivo | **Pendiente** |
 | Consumo en reposo y durante la captura | **Pendiente** |

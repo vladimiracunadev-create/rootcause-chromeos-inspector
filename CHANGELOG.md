@@ -3,6 +3,93 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado según [SemVer](https://semver.org/lang/es/).
 
+## [0.3.0] — La extensión se usa como una aplicación
+
+Esta versión no cambia **qué** mide el producto ni añade una sola métrica: el
+motor de captura, las reglas, el contrato de evidencia y las cuatro
+modalidades son los mismos. Cambia **cómo se usa** en un Chromebook.
+
+### Añadido
+
+- **Ventana propia para la extensión.** El icono abre el panel en una ventana
+  independiente (`chrome.windows.create` con `type: "popup"`), redimensionable
+  y maximizable, de 1180×680 para que entre completa en una pantalla de 14
+  pulgadas a 1366×768. **No hace falta ningún permiso nuevo**: el permiso
+  `tabs`, que no se pide, sólo gobierna el acceso a la URL y al título de las
+  pestañas del usuario, y no se necesita para abrir una página propia.
+  - Un segundo clic **enfoca la ventana abierta** en vez de abrir otra, y al
+    enfocarla no se toca su tamaño ni se la saca de maximizada.
+  - El id de la ventana se guarda en `storage.session`, no en una variable:
+    el service worker de MV3 se detiene cuando está inactivo. Si el id ya no
+    corresponde a ninguna ventana —porque se cerró mientras el worker dormía—
+    se descarta y se abre una nueva.
+  - Si la ventana propia no está disponible, el panel **se abre igual en una
+    pestaña**. Es peor experiencia, pero el mismo diagnóstico.
+  - `extension/panel_window.mjs` concentra esa lógica y se prueba con un doble
+    del navegador: 13 pruebas cubren creación, reutilización, id caduco,
+    cierre, reinicio del navegador y fallo de cada API.
+- **Métricas que faltan aparecen como `NO OBSERVABLE`**, con el motivo que
+  declaró la cobertura, tanto en Resumen como en Recursos y en la CLI de
+  Crostini. El panel recorre la lista de métricas esperadas
+  (`METRIC_SURFACE`), no sólo las que llegaron: si sólo pintara lo recibido,
+  un informe incompleto se leería como completo.
+- **Barras de presión** para CPU y RAM, con el color de la severidad que ya
+  decidió el motor. Son `<progress>` nativos: no necesitan estilo en línea
+  —que la CSP `style-src 'self'` bloquearía— y el navegador ya sabe exponerlos.
+- **Errores en lenguaje llano.** Los códigos del motor (`cpu-sample-invalid`,
+  `meminfo-missing-…`, `thresholds-invalid`…) se traducen a una frase en los
+  dos idiomas, sin perder el código, que es lo que sirve para reportarlos.
+- **Navegación por teclado** en la barra lateral con flechas, Inicio y Fin.
+- **Iconos de 192 y 512 px.** Chrome no ofrece instalar una aplicación web sin
+  un icono de 192 px o mayor: **la PWA no era instalable como se documentaba.**
+  El generador los dibuja a cualquier tamaño, así que no hubo que añadir otro
+  juego de iconos.
+- La app Android declara `android.hardware.touchscreen` como **no obligatoria**
+  —lo que marca la app como apta para un equipo de teclado y ratón— y un
+  `<layout>` con el mismo tamaño de ventana que la extensión. No es un permiso.
+
+### Corregido
+
+- La CLI de Crostini **se niega a capturar fuera de Linux**. Antes leía el
+  disco del sistema donde corriera y lo etiquetaba como «contenedor Crostini»:
+  una atribución falsa.
+- En Recursos convivían tres tarjetas llamadas «RAM total», «RAM disponible» y
+  «RAM». Ahora el porcentaje se llama «RAM en uso» y «CPU en uso».
+- Las cifras usan el separador decimal del idioma activo (`5,72 GiB` en
+  español, `5.72 GiB` en inglés) en vez de forzar el punto.
+- Cambiar de idioma ya no expulsa del teclado a quien navega con él: la
+  sección enfocada conserva el foco al rehacerse la lista.
+
+### Cambiado
+
+- El service worker de la extensión es un **módulo ES** (`"type": "module"`),
+  para poder separar la lógica de la ventana en un fichero propio y probarla.
+- La barra lateral y el contenido se desplazan por separado, con la barra de
+  herramientas pegada arriba: capturar y exportar no se pierden al bajar por
+  un informe largo.
+- El manifiesto de la PWA declara `id` estable y `launch_handler`
+  `navigate-existing`, para que abrirla desde el lanzador enfoque la ventana
+  ya abierta en lugar de abrir otra.
+- La hoja de estilos añade puntos de corte para ventana estrecha (≤1000 px) y
+  ventana baja (≤560 px de alto), además del de pantalla angosta que ya había.
+
+### Comprobaciones nuevas
+
+- `tests/panel_window.test.mjs` (13) y `tests/coverage_contract.test.mjs` (6).
+  **71 pruebas** en total.
+- El guardián «solo local» exige que ninguna `<uses-feature>` del APK sea
+  obligatoria, para que la app siga pudiendo instalarse en un Chromebook.
+- `check-packages.mjs` exige que la PWA lleve un icono de 192 px o mayor.
+
+### Alcance que NO cambia
+
+Lo que el producto puede y no puede ver es idéntico al de 0.2.0. Sigue sin
+poder leer procesos del anfitrión, kernel, red, batería ni el espacio libre de
+los discos —la única API de Chrome que informa el espacio libre,
+`system.storage.getAvailableCapacity`, **sigue siendo de canal Dev** y no
+existe en el canal estable—, y una captura de contenedor sigue sin poder
+juzgar el Chromebook.
+
 ## [0.2.0] — Cuatro modalidades para un Chromebook
 
 ### Añadido

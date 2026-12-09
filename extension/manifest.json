@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RootCause ChromeOS Inspector",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Diagnóstico forense local y pasivo de las superficies observables de ChromeOS. Sin telemetría.",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -26,7 +26,8 @@
     }
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"

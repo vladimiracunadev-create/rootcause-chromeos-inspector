@@ -5,7 +5,10 @@
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const SIZES = [16, 32, 48, 128];
+// 16-128 los usa la extensión; 192 y 512 los pide Chrome para poder instalar
+// la PWA y para el lanzador de ChromeOS. El dibujo se genera a cualquier
+// tamaño, así que añadirlos no cuesta otro juego de iconos.
+const SIZES = [16, 32, 48, 128, 192, 512];
 const OUT = 'extension/icons';
 const BG = [16, 23, 34, 255];        // #101722
 const RING = [86, 183, 239, 255];    // #56b7ef

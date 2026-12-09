@@ -12,7 +12,7 @@ sh scripts/ci-local.sh      # Linux · macOS · Git Bash
 | Sintaxis | `node scripts/check-syntax.mjs` | Todo el JS compila y todos los JSON versionados parsean |
 | Solo local | `node scripts/check-local-only.mjs` | Permisos exactos, CSP cerrada, cero red, cero dependencias, versiones coherentes |
 | Iconos | `node scripts/make-icons.mjs --check` | Los PNG versionados coinciden byte a byte con su generador |
-| Pruebas | `node --test` | 52 pruebas unitarias sobre colectores, reglas, contrato, contenedores, /proc, empaquetado e idiomas |
+| Pruebas | `node --test` | 71 pruebas unitarias sobre colectores, reglas, contrato, contenedores, /proc, empaquetado, idiomas, ventana del panel y cobertura de métricas |
 | Artefactos | `npm run build && npm run check:packages` | 17 comprobaciones abriendo los paquetes ya construidos |
 
 ## Qué cubren las pruebas

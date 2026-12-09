@@ -2,7 +2,9 @@
 // El acceso al equipo llega por `host.mjs`; aquí no se nombra ninguna API
 // concreta. Sin frameworks, sin bundler y sin un solo recurso remoto.
 
-import { DEFAULT_THRESHOLDS, HISTORY_LIMIT, MODALITIES, PRODUCT_VERSION, thresholds } from './core/config.mjs';
+import {
+  DEFAULT_THRESHOLDS, HISTORY_LIMIT, METRIC_SURFACE, MODALITIES, PRODUCT_VERSION, thresholds,
+} from './core/config.mjs';
 import { addHistory, capture, toExport, verifyExport } from './core/snapshot.mjs';
 import host from './host.mjs';
 import { demoSnapshot } from './core/demo.mjs';
@@ -53,12 +55,72 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = THEMES.includes(theme) ? theme : 'auto';
 }
 
-const gib = (bytes) => `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
+// Las cifras se escriben con el separador decimal del idioma activo: en
+// español «5,72 GiB», en inglés «5.72 GiB». `Intl` ya viene en el navegador.
+const number = (value, digits) => new Intl.NumberFormat(t.code, {
+  minimumFractionDigits: digits, maximumFractionDigits: digits,
+}).format(value);
+
+const gib = (bytes) => `${number(bytes / 1024 ** 3, 2)} GiB`;
+const pct = (value) => `${number(value, 1)} %`;
 
 function formatMetric(key, value) {
-  if (key === 'cpu_percent' || key === 'memory_used_percent') return `${value} %`;
+  if (key === 'cpu_percent' || key === 'memory_used_percent') return pct(value);
   if (key.endsWith('_bytes')) return gib(value);
+  if (key === 'logical_cpu') return number(value, 0);
   return String(value);
+}
+
+/**
+ * Texto de un código de error del motor.
+ * Las claves que terminan en guion cubren una familia (`meminfo-missing-…`).
+ */
+function errorText(code) {
+  if (t.errors[code]) return t.errors[code];
+  const family = Object.keys(t.errors)
+    .find((key) => key.endsWith('-') && code.startsWith(key));
+  return family ? t.errors[family] : code;
+}
+
+/**
+ * Informa un fallo en lenguaje llano SIN perder el código: el texto es para
+ * entender qué pasó y el código es lo que sirve para reportarlo.
+ */
+function fail(error) {
+  const code = error instanceof Error ? error.message : String(error);
+  setStatus(`${t.ui.error}: ${errorText(code)} [${code}]`);
+}
+
+/** Severidad de un porcentaje según los umbrales activos. */
+function severityOf(value) {
+  if (value >= state.settings.critical) return 'critical';
+  if (value >= state.settings.warning) return 'warning';
+  return 'normal';
+}
+
+/**
+ * Tarjeta de una métrica porcentual, con la cifra, la barra y el detalle.
+ * Si la métrica no se pudo observar lo dice con esas palabras, en lugar de
+ * mostrar un cero o un guion que se podría leer como una medición.
+ */
+function meterTile(parent, label, value, detail) {
+  const cell = el('div', undefined, parent, 'panel metric');
+  el('span', label, cell);
+  if (!Number.isFinite(value)) {
+    el('strong', t.ui.not_observable, cell, 'unknown');
+    if (detail) el('span', detail, cell, 'muted small');
+    return cell;
+  }
+  const level = severityOf(value);
+  el('strong', pct(value), cell, level);
+  const bar = el('progress', undefined, cell, `meter ${level}`);
+  bar.max = 100;
+  bar.value = Math.min(100, Math.max(0, value));
+  // La cifra ya va en texto justo encima: la barra es el mismo dato dibujado.
+  bar.setAttribute('aria-hidden', 'true');
+  el('span', detail ?? `${t.ui.thresholds}: ${pct(state.settings.warning)} · ${pct(state.settings.critical)}`,
+    cell, 'muted small');
+  return cell;
 }
 
 function renderChrome() {
@@ -75,12 +137,23 @@ function renderChrome() {
   byId('export').textContent = t.ui.export;
 
   const nav = byId('nav');
+  // Quién tenía el foco antes de rehacer la lista, para devolvérselo: cambiar
+  // el idioma no debería expulsar del teclado a quien navega con él.
+  const focused = document.activeElement?.dataset?.page;
   nav.replaceChildren();
   for (const page of PAGES) {
-    const node = button(t.pages[page], nav, () => { state.page = page; render(); });
+    const node = button(t.pages[page], nav, () => { show(page); });
     node.dataset.page = page;
     node.setAttribute('aria-current', page === state.page ? 'page' : 'false');
+    if (page === focused) node.focus();
   }
+}
+
+/** Cambia de sección. Puesto aparte porque lo usan el ratón y el teclado. */
+function show(page) {
+  if (!PAGES.includes(page)) return;
+  state.page = page;
+  render();
 }
 
 function renderSettings(body) {
@@ -123,7 +196,7 @@ function renderSettings(body) {
         locale: localeSelect.value,
       };
     } catch (error) {
-      setStatus(`${t.ui.error}: ${error.message}`);
+      fail(error);
       return;
     }
     // Se aplica primero y se persiste después: un fallo de almacenamiento no
@@ -137,7 +210,7 @@ function renderSettings(body) {
     try {
       await host.storage.set({ settings: next });
     } catch (error) {
-      setStatus(`${t.ui.error}: ${error.message}`);
+      fail(error);
     }
   });
 }
@@ -166,7 +239,7 @@ function renderHistory(body) {
       render();
       setStatus(t.ui.history_cleared);
     } catch (error) {
-      setStatus(`${t.ui.error}: ${error.message}`);
+      fail(error);
     }
   });
   el('p', `${state.history.length} / ${HISTORY_LIMIT}`, body, 'muted');
@@ -179,12 +252,18 @@ function renderSummary(body, snapshot) {
   el('p', `${snapshot.captured_at} · ${t.scope[snapshot.scope] ?? snapshot.scope}`, body, 'muted');
 
   const grid = el('div', undefined, body, 'metrics');
-  for (const key of ['cpu_percent', 'memory_used_percent']) {
-    const cell = el('div', undefined, grid, 'panel metric');
-    el('span', t.metrics[key], cell);
-    const value = snapshot.metrics[key];
-    el('strong', value === undefined ? t.ui.not_available : `${value} %`, cell);
-  }
+  const m = snapshot.metrics;
+
+  const cpus = Number.isFinite(m.logical_cpu)
+    ? `${number(m.logical_cpu, 0)} ${t.metrics.logical_cpu}`
+    : undefined;
+  meterTile(grid, t.metrics.cpu_percent, m.cpu_percent, cpus);
+
+  const used = Number.isFinite(m.memory_total_bytes) && Number.isFinite(m.memory_available_bytes)
+    ? `${number((m.memory_total_bytes - m.memory_available_bytes) / 1024 ** 3, 2)} / `
+      + `${gib(m.memory_total_bytes)} ${t.ui.used}`
+    : undefined;
+  meterTile(grid, t.metrics.memory_used_percent, m.memory_used_percent, used);
 
   el('h2', t.ui.findings, body);
   if (snapshot.findings.length === 0) {
@@ -275,8 +354,12 @@ function render() {
 
   if (state.page === 'summary') renderSummary(body, snapshot);
   else if (state.page === 'coverage') {
+    const LEVEL = { available: 'normal', partial: 'warning', unavailable: 'unknown' };
     for (const [surface, detail] of Object.entries(snapshot.coverage)) {
-      panel(body, `${surface} · ${t.status[detail.status]}`, t.reason[detail.reason] ?? detail.reason);
+      const box = el('div', undefined, body, 'panel');
+      const head = el('strong', `${surface} · `, box);
+      el('span', t.status[detail.status], head, LEVEL[detail.status] ?? 'unknown');
+      el('p', t.reason[detail.reason] ?? detail.reason, box, 'muted');
     }
   } else if (state.page === 'storage') {
     el('p', t.ui.storage_note, body, 'muted');
@@ -286,9 +369,26 @@ function render() {
       panel(body, `${t.ui.device} ${index + 1} · ${device.type}`, gib(device.capacity_bytes));
     });
   } else if (state.page === 'resources') {
-    for (const [key, value] of Object.entries(snapshot.metrics)) {
-      if (key === 'storage_devices') continue;
-      panel(body, t.metrics[key] ?? key, formatMetric(key, value));
+    // Se recorre la lista de métricas esperadas, no sólo las que llegaron: una
+    // métrica ausente tiene que aparecer como NO OBSERVABLE, con el motivo que
+    // declaró la cobertura. Si desapareciera de la pantalla, el informe se
+    // leería como completo sin serlo.
+    const extra = Object.keys(snapshot.metrics)
+      .filter((key) => key !== 'storage_devices' && !(key in METRIC_SURFACE));
+    // En rejilla y no apiladas: siete tarjetas en columna no caben en la
+    // ventana de un Chromebook sin desplazarse.
+    const cards = el('div', undefined, body, 'metrics');
+    for (const key of [...Object.keys(METRIC_SURFACE), ...extra]) {
+      const value = snapshot.metrics[key];
+      const cell = el('div', undefined, cards, 'panel metric');
+      el('span', t.metrics[key] ?? key, cell);
+      if (value === undefined) {
+        const surface = snapshot.coverage[METRIC_SURFACE[key]];
+        el('strong', t.ui.not_observable, cell, 'unknown');
+        el('span', t.reason[surface?.reason] ?? surface?.reason ?? '', cell, 'muted small');
+        continue;
+      }
+      el('strong', formatMetric(key, value), cell, 'value');
     }
   }
 }
@@ -299,6 +399,9 @@ async function refresh() {
   state.busy = true;
   byId('capture').disabled = true;
   byId('export').disabled = true;
+  // `aria-busy` lo anuncian los lectores de pantalla y el cursor cambia a
+  // «ocupado»: la captura tarda lo que tardan dos muestras de CPU.
+  byId('main').setAttribute('aria-busy', 'true');
   setStatus(t.ui.capturing);
   try {
     state.snapshot = await capture(host, state.settings);
@@ -307,10 +410,11 @@ async function refresh() {
     await host.storage.set({ history: state.history });
     setStatus(t.ui.captured);
   } catch (error) {
-    setStatus(`${t.ui.error}: ${error.message}`);
+    fail(error);
   } finally {
     state.busy = false;
     byId('capture').disabled = !host.capabilities.capture;
+    byId('main').setAttribute('aria-busy', 'false');
     render();
   }
 }
@@ -329,9 +433,25 @@ async function exportJson() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setStatus(`${t.ui.fingerprint}: ${report.fingerprint.value.slice(0, 16)}…`);
   } catch (error) {
-    setStatus(`${t.ui.error}: ${error.message}`);
+    fail(error);
   }
 }
+
+// Flechas, Inicio y Fin recorren las secciones sin tener que pasar por cada
+// boton con el tabulador. El tabulador sigue funcionando igual.
+byId('nav').addEventListener('keydown', (event) => {
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+  const items = [...byId('nav').children];
+  const at = items.indexOf(document.activeElement);
+  if (at < 0) return;
+  let next = null;
+  if (step !== undefined) next = (at + step + items.length) % items.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = items.length - 1;
+  if (next === null) return;
+  event.preventDefault();
+  items[next].focus();
+});
 
 byId('capture').addEventListener('click', refresh);
 byId('export').addEventListener('click', exportJson);
@@ -350,7 +470,7 @@ try {
     locale: LOCALES[stored.settings.locale] ? stored.settings.locale : DEFAULT_LOCALE,
   };
 } catch (error) {
-  setStatus(`${t.ui.error}: ${error.message}`);
+  fail(error);
 }
 
 t = strings(state.settings.locale);

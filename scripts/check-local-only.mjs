@@ -68,6 +68,11 @@ for (const path of packaged) {
 const androidManifest = readFileSync('packages/android/AndroidManifest.xml', 'utf8');
 assert.doesNotMatch(androidManifest, /<uses-permission/, 'the APK must not declare any permission');
 assert.doesNotMatch(androidManifest, /android:usesCleartextTraffic="true"/, 'cleartext must stay off');
+//     Y ninguna característica declarada puede ser obligatoria: la app tiene
+//     que poder instalarse en un Chromebook, que no tiene pantalla táctil.
+for (const feature of androidManifest.match(/<uses-feature[^>]*>/g) ?? []) {
+  assert.match(feature, /android:required="false"/, `uses-feature must stay optional: ${feature}`);
+}
 
 // 8 · El Java tampoco abre sockets, y el WebView lleva la red bloqueada.
 const java = walk(join('packages', 'android', 'java')).filter((path) => path.endsWith('.java'));
