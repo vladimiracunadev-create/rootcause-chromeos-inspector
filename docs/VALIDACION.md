@@ -25,6 +25,36 @@
 | CLI de Crostini fuera de Linux | Aprobado: se niega a capturar y sale con código 1, en vez de etiquetar el disco del anfitrión como contenedor |
 | Lógica de la ventana propia | Aprobado: 13 pruebas con un doble del navegador cubren creación, reutilización, id caduco, cierre, reinicio y fallo de cada API |
 
+## Rendimiento medido
+
+Medido con el panel servido desde `127.0.0.1` en un navegador de escritorio,
+con las herramientas del propio navegador (`performance`).
+
+| Qué | Medido |
+|---|---|
+| Apertura del panel hasta `load` | 204 ms, 12 recursos, 63,9 kB |
+| Memoria JavaScript en reposo | 1,46 MiB de montículo usado |
+| Pintar una sección | entre 0,03 y 0,50 ms; la más cara es Resumen |
+| Captura completa | 259,9 ms |
+| De eso, trabajo propio del motor | 0,1 ms |
+| Huella SHA-256 del informe | 0,5 ms |
+| Temporizadores que quedan corriendo | ninguno |
+
+La captura tarda 260 ms porque **250 ms son la espera obligatoria entre las
+dos muestras de CPU**: sin dos muestras no hay porcentaje de uso que medir. El
+trabajo del motor es 0,1 ms. No hay `setInterval` ni `requestAnimationFrame`
+en ninguna parte; el único `setTimeout` del panel libera la URL temporal del
+fichero exportado, una vez. En reposo el producto no consume CPU porque no
+hace nada: la captura es siempre explícita.
+
+Durante esa misma medición, un `fetch` lanzado a mano desde la consola del
+panel falló con `TypeError: Failed to fetch`: la CSP `connect-src 'none'`
+bloqueó la petición en vivo, no sólo sobre el papel.
+
+**Este equipo no es el Chromebook.** Las cifras se tomaron en un PC de
+escritorio; en un Celeron con 8 GB serán peores, y cuánto peores está
+**pendiente** de medir en el equipo real.
+
 ## Pendiente en un Chromebook físico
 
 | Equipo o escenario | Resultado |
@@ -41,7 +71,7 @@
 | Instalación de la PWA con los iconos nuevos de 192 y 512 px | **Pendiente**: se verificó que viajan en el paquete y que el manifiesto los declara, no que Chrome ofrezca instalarla |
 | Instalación, actualización y desinstalación | **Pendiente** |
 | Exportación, huella SHA-256 y borrado de historial en dispositivo | **Pendiente** |
-| Consumo en reposo y durante la captura | **Pendiente** |
+| Consumo en reposo y durante la captura | **Pendiente** en el equipo; medido en un PC de escritorio (ver «Rendimiento medido»), que no predice un Celeron |
 | Ausencia de tráfico saliente observada en el panel de red | **Pendiente** |
 
 ## Qué significa esto
